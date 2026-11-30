@@ -46,7 +46,7 @@ export function LandingPage() {
       <section className="landing-story" aria-labelledby="landing-title">
         <div className="landing-brand"><span aria-hidden="true">S</span>StatPro</div>
         <p className="landing-kicker">{variant === "A" ? "STATISTICS · SIX SIGMA · TRACEABILITY" : "INHOUSE QUALITY INTELLIGENCE"}</p>
-        <h1 id="landing-title">{variant === "A" ? <>현장 데이터가<br />개선 실행이 되는<br />순간.</> : <>통계 분석과<br />6 Sigma 실행을<br />한 화면에서.</>}</h1>
+        <h1 id="landing-title">{variant === "A" ? "현장 데이터가 개선 실행이 되는 순간." : "통계 분석과 6 Sigma 실행을 한 화면에서."}</h1>
         <p className="landing-lead">제조 현장의 데이터와 개선 과제를 연결하는 <strong>Inhouse 통계 및 6 Sigma 품질관리 솔루션 패키지</strong>입니다. 분석 결과를 보고서와 실행 근거로 남기며, 팀이 같은 기준으로 판단하도록 돕습니다.</p>
         <ol className="landing-flow" aria-label="품질 개선 흐름"><li>데이터</li><li>분석</li><li>개선</li><li>관리</li></ol>
         <div className="landing-insights" aria-label="분석 기능 미리보기">

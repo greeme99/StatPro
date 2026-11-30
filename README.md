@@ -11,7 +11,7 @@
 - **데이터·실행 관리**: UTF-8 CSV, 값 전용 XLSX, 평면 scalar Parquet, 지정 SQLite 일반 테이블 및 승인된 PostgreSQL 프로필의 고정 테이블 Dataset snapshot, 필터·정렬·열 선택·열 이름 변경·선택형 사칙연산 파생 열·단일 키 내부 조인·현재 revision CSV 내보내기를 갖춘 Worksheet, Analysis Run, ETag/낙관적 동시성, cursor paging, ResultBundle
 
 승인된 PostgreSQL 가져오기는 `statpro-api --external-sql-profiles profiles.json`으로 시작합니다. 프로필은 `profile_id`, `host`, `port`, `database`, `user`, `credential_target`, `allowed_schema`, `allowed_table`과 선택 제한값만 포함하는 JSON 배열이며 암호 필드는 거부됩니다. 암호는 Windows Credential Manager의 Generic Credential(`credential_target`)에서만 읽고, API는 해당 프로필의 고정 테이블에 대한 제한된 `SELECT *`만 실행합니다. 실제 서버·TLS 인증서·읽기 전용 계정 검증은 각 운영 환경에서 별도로 수행해야 합니다.
-- **기초 분석·결과 출력**: Jarque–Bera 정규성 진단과 다중 예측변수 OLS 선형회귀를 실행하며, 모든 Analysis Run의 읽기 전용 인쇄 보고서·JSON·CSV·Excel 호환 표를 제공합니다. OLS는 엔진이 산출한 적합값·잔차가 모두 있을 때 잔차–적합값 PNG·SVG와 전용 인쇄 보고서를 추가로 제공합니다.
+- **기초 분석·검정력·결과 출력**: 단일/대응/독립 표본 t-검정, 단일/두 표본 비율 검정, 분산분석(One-way ANOVA), Jarque–Bera 정규성 진단과 다중 예측변수 OLS 선형회귀 및 음이항(Negative Binomial)·정규화(Ridge/Lasso/ElasticNet) 회귀, 잔차 가정 진단을 지원합니다. 단일/대응/독립 평균 및 비율 비교, 일원 분산분석에 대한 사전 검정력·표본수 계획을 인라인으로 제공하며, 모든 Analysis Run의 읽기 전용 인쇄 보고서·JSON·CSV·Excel 호환 표를 제공합니다. OLS는 엔진이 산출한 적합값·잔차가 모두 있을 때 잔차–적합값 PNG·SVG와 전용 인쇄 보고서를 추가로 제공합니다.
 - **품질 도구와 DMAIC 연결**: 체크 시트, 일반 파레토, 특성요인도, 홈 기반 DMAIC 작업 흐름과 학습 리소스
 - **품질 대시보드**: 저장된 ResultBundle의 수치 경로를 불변 지표 스냅샷으로 연결하고 상태·담당·검토 주기·원본 Run 증거를 함께 표시
 - **결함 분석**: 체크 시트 개정 근거 또는 수동 입력에서 범주별 결함·검사 기회·단위 손실·심각도를 기록하고 DPMO·손실·위험 우선순위를 불변 개정으로 보존
@@ -128,14 +128,23 @@ API 문서: <http://127.0.0.1:8765/docs> · 웹 UI: <http://127.0.0.1:5173>
 ## 개발 및 검증
 
 ```powershell
-py -3.12 -m unittest discover -s tests -q
-cd web
-npm run check
-cd ..
+# 백엔드 테스트 및 실행
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+uv pip install -e ".[api,test,identity,advanced]"
+pytest
+
+# OSS 정책 및 공급망 무결성 확인
 python tools\oss_gate.py --check
+
+# 프론트엔드 빌드 및 테스트
+cd web
+npm ci
+npm run build
+npm test
 ```
 
-2026-11-18 기준으로 Python 전체 `unittest discover`, 웹 `npm run check`, OSS 게이트 검사를 통과했습니다. 이 기준선에는 Codex SDK 폴백 계약과 Windows DOE PDF 렌더링 회귀 검사가 포함됩니다. `advanced` 및 `codex` optional 의존성은 정책 등록부와 CycloneDX SBOM에 동기화했습니다. 전체 Ruff 실행에는 기존 코드의 비관련 lint 항목이 남아 있으므로 새 변경은 대상 파일에 대해 별도 검사하고 기존 부채는 후속 정리 항목으로 추적합니다.
+2026-11 기준으로 Python 전체 399개 단위·통합 테스트(`pytest`), Vite 프로덕션 번들 빌드, OSS 공급망 게이트 검사(`oss_gate.py --check`)를 모두 통과했습니다. 이 기준선에는 Codex SDK 폴백 계약, 음이항·정규화 회귀, 인라인 검정력 계획, 엔터프라이즈 감사 원장 무결성 및 Windows DOE PDF 렌더링 회귀 검사가 포함됩니다.
 
 차트 엔진은 제품 런타임에서 Recharts를 사용합니다. ECharts 6.1.0은 `web/benchmarks/chart-engines/`의 격리된 성능 비교에만 존재하며 제품 코드로 가져오지 않습니다. 근거는 [브라우저 벤치마크](docs/evidence/chart-engine-browser-benchmark.json), [번들 벤치마크](docs/evidence/chart-engine-bundle-benchmark.json)에 보존합니다.
 
