@@ -126,6 +126,24 @@ class LocalApiContractTests(unittest.TestCase):
         self.assertEqual(foreign_origin.json()["error"]["code"], "local_origin_required")
         self.assertEqual(local_origin.status_code, 200)
 
+    def test_explicit_public_origin_allows_only_the_configured_browser(self) -> None:
+        client = TestClient(
+            create_app(
+                InMemoryDocumentRepository(),
+                allowed_origins=frozenset({"https://statpro-mkax.vercel.app"}),
+            ),
+            base_url="https://statpro-api.onrender.com",
+        )
+
+        allowed = client.get("/health", headers={"origin": "https://statpro-mkax.vercel.app"})
+        rejected = client.get("/health", headers={"origin": "https://example.test"})
+
+        self.assertEqual(allowed.status_code, 200)
+        self.assertFalse(allowed.json()["local_only"])
+        self.assertEqual(allowed.headers["access-control-allow-origin"], "https://statpro-mkax.vercel.app")
+        self.assertEqual(rejected.status_code, 403)
+        self.assertEqual(rejected.json()["error"]["code"], "origin_not_allowed")
+
     def test_copilot_returns_local_evidence_aware_guidance(self) -> None:
         response = self.client.post(
             "/v1/copilot/guidance",

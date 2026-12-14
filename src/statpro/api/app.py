@@ -14,6 +14,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Header, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -2397,8 +2398,9 @@ def create_app(
     enterprise_api_authenticator: EnterpriseApprovalAuthenticator | None = None,
     copilot_provider: CopilotProvider | None = None,
     external_sql_profiles: Mapping[str, PostgreSqlProfile] | None = None,
+    allowed_origins: frozenset[str] = frozenset(),
 ) -> FastAPI:
-    """Create a testable local API with an injected persistence adapter."""
+    """Create a testable API with a local-only default boundary."""
 
     active_copilot_provider = copilot_provider or build_default_copilot_provider()
     approved_external_sql_profiles = dict(external_sql_profiles or {})
@@ -2409,11 +2411,19 @@ def create_app(
         docs_url="/docs",
         redoc_url=None,
     )
+    if allowed_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=sorted(allowed_origins),
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "If-Match"],
+        )
 
     @app.middleware("http")
     async def enforce_loopback_request_boundary(request: Request, call_next: Any) -> Response:
         host = request.headers.get("host", "")
-        if not _is_loopback_authority(host):
+        if not allowed_origins and not _is_loopback_authority(host):
             return JSONResponse(
                 status_code=400,
                 content={
@@ -2425,14 +2435,24 @@ def create_app(
                 },
             )
         origin = request.headers.get("origin")
-        if origin is not None and not _is_loopback_origin(origin):
+        origin_allowed = (
+            _is_loopback_origin(origin)
+            if not allowed_origins
+            else origin in allowed_origins
+        )
+        if origin is not None and not origin_allowed:
+            local_only = not allowed_origins
             return JSONResponse(
                 status_code=403,
                 content={
                     "ok": False,
                     "error": {
-                        "code": "local_origin_required",
-                        "message": "StatPro API accepts loopback origins only.",
+                        "code": "local_origin_required" if local_only else "origin_not_allowed",
+                        "message": (
+                            "StatPro API accepts loopback origins only."
+                            if local_only
+                            else "StatPro API does not allow this browser origin."
+                        ),
                     },
                 },
             )
@@ -2615,7 +2635,11 @@ def create_app(
 
     @app.get("/health")
     def health() -> dict[str, object]:
-        return {"ok": True, "engine_version": ENGINE_VERSION, "local_only": True}
+        return {
+            "ok": True,
+            "engine_version": ENGINE_VERSION,
+            "local_only": not bool(allowed_origins),
+        }
 
     @app.get("/v1/audit-ledger/verify")
     def verify_audit_ledger() -> dict[str, object]:
@@ -5628,6 +5652,7 @@ def create_local_app(
     *,
     external_sql_profiles: Mapping[str, PostgreSqlProfile] | None = None,
     enterprise_api_authenticator: EnterpriseApprovalAuthenticator | None = None,
+    allowed_origins: frozenset[str] = frozenset(),
 ) -> FastAPI:
     identity_file = approval_identity_file or storage_root / "approval-identities.json"
     authenticator = (
@@ -5638,4 +5663,5 @@ def create_local_app(
         authenticator,
         enterprise_api_authenticator=enterprise_api_authenticator,
         external_sql_profiles=external_sql_profiles,
+        allowed_origins=allowed_origins,
     )

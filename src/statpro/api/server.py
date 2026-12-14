@@ -9,11 +9,35 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
 _COPILOT_ENV_KEYS = {
     "STATPRO_COPILOT_CODEX_ENABLED",
     "STATPRO_COPILOT_CODEX_MODEL",
 }
+
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+def is_loopback_host(host: str) -> bool:
+    """Return whether a server bind host is restricted to the local machine."""
+
+    return host.strip().casefold() in _LOOPBACK_HOSTS
+
+
+def is_secure_public_origin(origin: str) -> bool:
+    """Accept one browser origin suitable for an explicitly public demo deployment."""
+
+    parsed = urlsplit(origin)
+    return (
+        parsed.scheme == "https"
+        and bool(parsed.netloc)
+        and not parsed.path
+        and not parsed.query
+        and not parsed.fragment
+        and parsed.username is None
+        and parsed.password is None
+    )
 
 
 def load_external_sql_profiles(path: Path | None):
@@ -187,9 +211,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--allow-external-copilot", action="store_true")
     parser.add_argument("--allow-network-storage", action="store_true")
     parser.add_argument("--require-bitlocker", action="store_true")
+    parser.add_argument(
+        "--public-origin",
+        action="append",
+        default=[],
+        metavar="HTTPS_ORIGIN",
+        help="Explicit HTTPS browser origin permitted when binding outside loopback.",
+    )
     args = parser.parse_args(argv)
-    if args.host not in {"127.0.0.1", "::1", "localhost"}:
-        parser.error("StatPro API is local-only; host must be a loopback address.")
+    public_origins = frozenset(args.public_origin)
+    if not is_loopback_host(args.host) and not public_origins:
+        parser.error(
+            "StatPro API is local-only by default; a non-loopback host requires at least "
+            "one --public-origin HTTPS_ORIGIN."
+        )
+    if any(not is_secure_public_origin(origin) for origin in public_origins):
+        parser.error("--public-origin must be an HTTPS origin without a path or query.")
     if args.require_enterprise_auth and args.enterprise_identities is None:
         parser.error("--require-enterprise-auth requires --enterprise-identities.")
     if args.require_enterprise_auth and not is_absolute_storage_path(args.storage):
@@ -242,6 +279,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.approval_identities,
                 external_sql_profiles=external_sql_profiles,
                 enterprise_api_authenticator=enterprise_api_authenticator,
+                allowed_origins=public_origins,
             ),
             host=args.host,
             port=args.port,
