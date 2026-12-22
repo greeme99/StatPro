@@ -9,6 +9,7 @@ const pages = [
   ["결과 및 보고서", "/catalog/reports"],
   ["플레이북 Playbook-01", "/playbooks/playbook-01"],
   ["플레이북 Playbook-02", "/playbooks/playbook-02"],
+  ["플레이북 Playbook-03", "/playbooks/playbook-03"],
   ["사용설명서 화면 설명", "/manual/capability"],
 ] as const;
 

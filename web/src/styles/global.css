@@ -1076,6 +1076,10 @@ h1, h2, h3 { word-break: keep-all; text-wrap: balance; }
 .manual-terms { padding: var(--card-pad); }
 .manual-terms dt { font-weight: 600; }
 .playbook-datasets { display: grid; gap: var(--space-3); }
+.playbook-crosswalk { display: grid; gap: var(--space-3); padding: var(--card-pad); }
+.playbook-crosswalk h3 { margin: var(--space-0); }
+.playbook-crosswalk table { min-width: 48rem; font-size: var(--font-caption-size); }
+.playbook-crosswalk th[scope="row"] { text-align: start; white-space: nowrap; }
 .playbook-dataset { display: grid; gap: var(--space-3); padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-surface); }
 .playbook-dataset > header { display: flex; align-items: flex-start; gap: var(--space-2); }
 .playbook-dataset > header svg { width: var(--space-5); height: var(--space-5); color: var(--color-action); flex: none; }

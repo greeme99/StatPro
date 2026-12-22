@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { listWorksheets } from "../api";
 import { Button } from "../components/Button";
 import { findDemoWorksheet, importDemoWorksheet, type DemoWorksheet } from "../demoData";
-import { findPlaybook, playbooks, scenarioCount, type MenuStep, type PlaybookScenario } from "../playbooks";
+import { findPlaybook, playbooks, scenarioCount, type CrosswalkRow, type MenuStep, type PlaybookScenario } from "../playbooks";
 
 /** Scrolls to the element named by the URL hash after the page renders. */
 export function useHashScroll() {
@@ -115,6 +115,22 @@ export function PlaybookListPage() {
   </div>;
 }
 
+function CrosswalkSection({ rows }: { rows: CrosswalkRow[] }) {
+  const groups = [...new Set(rows.map((row) => row.group))];
+  return <section className="playbook-chapter" id="crosswalk" aria-labelledby="crosswalk-title">
+    <header><span className="eyebrow">대응표</span><h2 id="crosswalk-title">미니탭·SPSS 메뉴와 StatPro 화면</h2><p>자주 쓰는 기능의 미니탭·SPSS 메뉴 경로와 같은 일을 하는 StatPro 화면입니다. 메뉴 이름은 영어 화면 기준이며 버전에 따라 조금 다를 수 있습니다.</p></header>
+    {groups.map((group) => <div className="panel playbook-crosswalk" key={group}>
+      <h3>{group}</h3>
+      <div className="table-scroll"><table>
+        <thead><tr><th scope="col">하는 일</th><th scope="col">미니탭</th><th scope="col">SPSS</th><th scope="col">StatPro 화면</th><th scope="col">StatPro 사용법</th></tr></thead>
+        <tbody>{rows.filter((row) => row.group === group).map((row) => <tr key={row.task}>
+          <th scope="row">{row.task}</th><td>{row.minitab}</td><td>{row.spss}</td><td><Link to={row.screen.to}>{row.screen.label}</Link></td><td>{row.use}</td>
+        </tr>)}</tbody>
+      </table></div>
+    </div>)}
+  </section>;
+}
+
 export function PlaybookDetailPage() {
   const { playbookId } = useParams();
   const playbook = findPlaybook(playbookId);
@@ -124,11 +140,12 @@ export function PlaybookDetailPage() {
     <nav className="breadcrumb" aria-label="경로"><Link to="/home">홈 (Home)</Link><Link to="/playbooks">플레이북</Link><span>{playbook.code}</span></nav>
     <section className="page-heading"><div><span className="eyebrow">{playbook.code}</span><h1>{playbook.title}</h1><p>{playbook.summary}</p></div></section>
     <nav className="playbook-toc panel" aria-label={`${playbook.code} 목차`}>
-      <ol>{playbook.chapters.map((chapter) => <li key={chapter.id}>
+      <ol>{playbook.crosswalk && <li><a href="#crosswalk"><strong>대응표</strong> 미니탭·SPSS 메뉴와 StatPro 화면</a></li>}{playbook.chapters.map((chapter) => <li key={chapter.id}>
         <a href={`#chapter-${chapter.id}`}><strong>{chapter.phase}</strong> {chapter.title}</a>
         <ul>{chapter.scenarios.map((scenario) => <li key={scenario.id}><a href={`#scenario-${scenario.id}`}>{scenario.id} {scenario.title}</a></li>)}</ul>
       </li>)}</ol>
     </nav>
+    {playbook.crosswalk && <CrosswalkSection rows={playbook.crosswalk} />}
     {playbook.chapters.map((chapter) => <section className="playbook-chapter" id={`chapter-${chapter.id}`} key={chapter.id} aria-labelledby={`chapter-${chapter.id}-title`}>
       <header><span className="eyebrow">{chapter.phase}</span><h2 id={`chapter-${chapter.id}-title`}>{chapter.title}</h2><p>{chapter.summary}</p></header>
       {chapter.scenarios.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} />)}
