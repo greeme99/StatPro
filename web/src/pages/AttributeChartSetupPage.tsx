@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createAttributeChartRun } from "../api";
 import { Button } from "../components/Button";
+import { completeNumericRows, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoAttributeCounts, demoAttributeSizes, lines } from "../demoData";
 
 type AttributeChartKind = "p" | "np" | "c" | "u" | "p_prime" | "u_prime";
@@ -89,6 +90,7 @@ export function AttributeChartSetupPage() {
         </section>
         <section className="form-panel">
           <header><span className="step-index">02</span><div><h2>부분군 데이터</h2><p>두 열의 같은 행이 하나의 부분군입니다. 시간 순서를 유지하세요.</p></div></header>
+          <WorksheetColumnPicker slots={[{ key: "count", label: "개수 열", numeric: true }, { key: "size", label: "표본 크기 열", numeric: true }]} onApply={(picked) => { const loaded = completeNumericRows([picked.count, picked.size]); setNonconforming(lines(loaded.map((row) => row[0]))); setSampleSizes(lines(loaded.map((row) => row[1]))); return `${loaded.length}개 부분군을 불러왔습니다.`; }} />
           <div className="inline-fields">
             <label className="field"><span>{chart === "p" || chart === "np" || chart === "p_prime" ? "부적합품 수" : "결점 수"} *</span><textarea ref={countsRef} rows={9} value={nonconforming} onChange={(event) => setNonconforming(event.target.value)} aria-invalid={Boolean(error)} /><small>{counts.filter(Number.isFinite).length}개 부분군 인식됨</small></label>
             <label className="field"><span>{chart === "p" || chart === "np" || chart === "p_prime" ? "표본 크기" : "검사 단위"} *</span><textarea rows={9} value={sampleSizes} onChange={(event) => setSampleSizes(event.target.value)} /><small>{sizes.filter(Number.isFinite).length}개 검사 기회 인식됨</small></label>

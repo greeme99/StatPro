@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AUTH_SESSION_KEY } from "./auth";
 import type { StoredFishbone } from "./types";
-import { demoAttributeCounts, demoAttributeSizes, demoCapabilityValues, demoEwmaValues, demoXbarRSubgroups, demoXbarSSubgroups } from "./demoData";
+import { demoAttributeCounts, demoAttributeSizes, demoCapabilityValues, demoEwmaValues, demoRegressionRows, demoXbarRSubgroups, demoXbarSSubgroups } from "./demoData";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -224,12 +224,12 @@ describe("StatPro UI", () => {
     const names = screen.getAllByRole("textbox", { name: "설명변수 이름" });
     await userEvent.clear(names[1]);
     await userEvent.type(names[1], "압력");
-    await userEvent.type(screen.getByRole("textbox", { name: /압력 값\(X\)/ }), "1 2 3 4 5 6");
+    fireEvent.change(screen.getByRole("textbox", { name: /압력 값\(X\)/ }), { target: { value: demoRegressionRows.map((row) => row[1]).join(" ") } });
     await userEvent.click(screen.getByRole("button", { name: "선형회귀 분석 실행" }));
 
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/regression-linear-ols") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/regression-linear-ols") && (init as RequestInit | undefined)?.method === "POST");
-    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ predictors: { 온도: [180, 185, 190, 195, 200, 205], 압력: [1, 2, 3, 4, 5, 6] } });
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ response: demoRegressionRows.map((row) => row[2]), predictors: { 온도: demoRegressionRows.map((row) => row[0]), 압력: demoRegressionRows.map((row) => row[1]) } });
   });
 
   it("submits two predictors to the interaction regression workspace", async () => {
@@ -354,7 +354,7 @@ describe("StatPro UI", () => {
 
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/regression-polynomial-ols") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/regression-polynomial-ols") && (init as RequestInit | undefined)?.method === "POST");
-    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ degree: 3, predictors: { 온도: [180, 185, 190, 195, 200, 205] } });
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ degree: 3, predictors: { 온도: demoRegressionRows.map((row) => row[0]) } });
   });
 
   it("submits the selected hierarchical stepwise regression options", async () => {

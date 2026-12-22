@@ -31,6 +31,8 @@ export type CapabilityView = {
   upperQuantile: number | null;
   indices: Record<string, number | null>;
   nonconformance: Record<string, number | null>;
+  /** Observations and specification lines from the engine's distribution plot, when present. */
+  distribution: { values: number[]; lsl: number | null; usl: number | null; target: number | null } | null;
 };
 
 export type MsaAnovaRow = {
@@ -162,7 +164,17 @@ export function toCapabilityView(result: ResultBundle | undefined): CapabilityVi
     upperQuantile: normal ? null : Number(summary.upper_quantile),
     indices: Object.fromEntries(Object.entries(indices).map(([key, value]) => [key, typeof value === "number" ? value : null])),
     nonconformance: Object.fromEntries(Object.entries(nonconformance).map(([key, value]) => [key, typeof value === "number" ? value : null])),
+    distribution: capabilityDistribution(result.plots?.[normal ? "distribution" : "empirical_distribution"]),
   };
+}
+
+function capabilityDistribution(plot: unknown): CapabilityView["distribution"] {
+  if (!plot || typeof plot !== "object") return null;
+  const record = plot as Record<string, unknown>;
+  if (!Array.isArray(record.values)) return null;
+  const values = record.values.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+  const optional = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+  return values.length ? { values, lsl: optional(record.lsl), usl: optional(record.usl), target: optional(record.target) } : null;
 }
 
 export function toParetoView(result: ResultBundle | undefined): ParetoView | null {
