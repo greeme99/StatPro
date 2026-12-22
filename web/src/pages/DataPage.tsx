@@ -1,8 +1,9 @@
-import { AlertTriangle, ArrowRight, Database, FileCheck2, FileUp } from "lucide-react";
+import { AlertTriangle, ArrowRight, Database, FileCheck2, FileUp, Sparkles } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { importCsvWorksheet, importParquetWorksheet, importSqliteWorksheet, importXlsxWorksheet, listWorksheets } from "../api";
 import { Button } from "../components/Button";
+import { demoWorksheets, importDemoWorksheet, seedDemoWorksheets, type DemoWorksheet } from "../demoData";
 import type { StoredWorksheet } from "../types";
 
 function fileAsBase64(file: File): Promise<string> {
@@ -18,6 +19,8 @@ function fileAsBase64(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+const autoSeedDemo = import.meta.env.MODE !== "test" && import.meta.env.VITE_STATPRO_DEMO_SEED !== "false";
 
 export function DataPage() {
   const navigate = useNavigate();
@@ -36,13 +39,36 @@ export function DataPage() {
     setSelectedSource(normalized.endsWith(".xlsx") ? "xlsx" : /\.(db|sqlite|sqlite3)$/.test(normalized) ? "sqlite" : /\.(parquet|pq)$/.test(normalized) ? "parquet" : normalized.endsWith(".csv") ? "csv" : "none");
   }
 
+  const [demoState, setDemoState] = useState<"idle" | "seeding" | "error">("idle");
+  const [loadingDemo, setLoadingDemo] = useState("");
+
   useEffect(() => {
     let active = true;
-    listWorksheets()
-      .then((page) => { if (active) { setWorksheets(page.items); setState("ready"); } })
-      .catch(() => { if (active) setState("error"); });
+    const load = () => listWorksheets().then((page) => { if (active) { setWorksheets(page.items); setState("ready"); } return page.items.length; });
+    load()
+      .then(async (count) => {
+        // Server storage can be wiped on restart, so an empty list gets the demo worksheets again.
+        if (count > 0 || !autoSeedDemo || !active) return;
+        setDemoState("seeding");
+        await seedDemoWorksheets();
+        if (active) { setDemoState("idle"); await load(); }
+      })
+      .catch(() => { if (active) { setState((current) => current === "loading" ? "error" : current); setDemoState((current) => current === "seeding" ? "error" : current); } });
     return () => { active = false; };
   }, []);
+
+  async function openDemo(dataset: DemoWorksheet) {
+    const existing = worksheets.find(({ worksheet }) => worksheet.name === dataset.name);
+    if (existing) { navigate(`/data/${existing.worksheet_id}`); return; }
+    setLoadingDemo(dataset.key);
+    setError("");
+    try {
+      const created = await importDemoWorksheet(dataset);
+      navigate(`/data/${created.worksheet_id}`);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "데모 데이터를 불러오지 못했습니다.");
+    } finally { setLoadingDemo(""); }
+  }
 
   async function handleImport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,7 +110,9 @@ export function DataPage() {
       <article className="panel"><header className="panel-heading"><div><span className="eyebrow">작업표 목록</span><h2>저장된 작업표</h2></div><span>{worksheets.length}개</span></header>
         {state === "loading" && <div className="state-message"><p>작업표를 불러오는 중입니다.</p></div>}
         {state === "error" && <div className="state-message is-error"><AlertTriangle aria-hidden="true" /><h3>목록을 불러오지 못했습니다</h3><p>로컬 API 연결을 확인하세요.</p></div>}
-        {state === "ready" && worksheets.length === 0 && <div className="state-message"><Database aria-hidden="true" /><h3>저장된 작업표가 없습니다</h3><p>CSV, XLSX, Parquet 또는 SQLite 테이블을 가져오면 타입화된 데이터 표가 만들어집니다.</p></div>}
+        {demoState === "seeding" && <div className="state-message" role="status"><Sparkles aria-hidden="true" /><p>데모 데이터셋 {demoWorksheets.length}개를 준비하는 중입니다.</p></div>}
+        {demoState === "error" && <div className="state-message is-error"><AlertTriangle aria-hidden="true" /><p>데모 데이터셋을 준비하지 못했습니다. 아래 데모 데이터셋에서 하나씩 불러올 수 있습니다.</p></div>}
+        {state === "ready" && demoState !== "seeding" && worksheets.length === 0 && <div className="state-message"><Database aria-hidden="true" /><h3>저장된 작업표가 없습니다</h3><p>CSV, XLSX, Parquet 또는 SQLite 테이블을 가져오면 타입화된 데이터 표가 만들어집니다.</p></div>}
         {worksheets.length > 0 && <div className="table-scroll"><table><caption className="sr-only">저장된 작업표 목록</caption><thead><tr><th scope="col">이름</th><th scope="col">Revision</th><th scope="col">행</th><th scope="col">열</th><th scope="col"><span className="sr-only">열기</span></th></tr></thead><tbody>{worksheets.map(({ worksheet }) => <tr key={worksheet.worksheet_id}><td><strong>{worksheet.name}</strong><small className="table-subtitle">{worksheet.worksheet_id}</small></td><td>{worksheet.revision}</td><td>{worksheet.row_count}</td><td>{worksheet.columns.length}</td><td><Link className="text-link" to={`/data/${worksheet.worksheet_id}`}>열기 <ArrowRight aria-hidden="true" /></Link></td></tr>)}</tbody></table></div>}
       </article>
       <form className="panel compact-form" onSubmit={handleImport}><header className="panel-heading"><div><span className="eyebrow">데이터 가져오기</span><h2>데이터 가져오기</h2></div><FileUp aria-hidden="true" /></header><div className="form-stack">
@@ -96,6 +124,10 @@ export function DataPage() {
         {selectedSource === "none" && <p className="import-source-note">UTF-8 CSV, 값 전용 XLSX, 평면 scalar Parquet 또는 SQLite 테이블을 지원합니다. 결측은 보존하며 중첩 Parquet·수식·임의 SQL은 실행하지 않습니다.</p>}
         <Button type="submit" variant="primary" loading={submitting} icon={<FileUp />}>가져오기</Button>
       </div></form>
+    </section>
+    <section className="panel demo-dataset-panel" aria-labelledby="demo-dataset-heading"><header className="panel-heading"><div><span className="eyebrow">데모 데이터셋</span><h2 id="demo-dataset-heading">분석별 데모 데이터</h2></div><Sparkles aria-hidden="true" /></header>
+      <p className="supporting-copy">작업표가 비어 있으면 자동으로 준비됩니다. 각 분석 설정 화면에도 같은 데이터가 기본값으로 들어 있습니다.</p>
+      <div className="table-scroll"><table><caption className="sr-only">분석별 데모 데이터셋</caption><thead><tr><th scope="col">데이터셋</th><th scope="col">쓰임새</th><th scope="col"><span className="sr-only">열기</span></th></tr></thead><tbody>{demoWorksheets.map((dataset) => <tr key={dataset.key}><td><strong>{dataset.name}</strong></td><td>{dataset.purpose}</td><td><Button type="button" aria-label={`${dataset.name} ${worksheets.some(({ worksheet }) => worksheet.name === dataset.name) ? "열기" : "불러오기"}`} loading={loadingDemo === dataset.key} disabled={Boolean(loadingDemo) || demoState === "seeding"} onClick={() => void openDemo(dataset)}>{worksheets.some(({ worksheet }) => worksheet.name === dataset.name) ? "열기" : "불러오기"}</Button></td></tr>)}</tbody></table></div>
     </section>
   </div>;
 }

@@ -3,11 +3,12 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createKruskalWallisRun, createOneWayAnovaRun } from "../api";
 import { Button } from "../components/Button";
+import { demoAnovaGroups, lines } from "../demoData";
 
 type Group = { id: number; name: string; values: string };
 const numbers = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number);
 const runId = () => `anova-${new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)}`;
-const initial: Group[] = [{ id: 1, name: "조건 A", values: "98\n99\n100" }, { id: 2, name: "조건 B", values: "101\n102\n103" }, { id: 3, name: "조건 C", values: "104\n105\n106" }];
+const initial: Group[] = demoAnovaGroups.map((group, index) => ({ id: index + 1, name: group.name, values: lines(group.values) }));
 
 export function OneWayAnovaSetupPage() {
   const navigate = useNavigate(); const kruskalWallis = useLocation().pathname.endsWith("/kruskal-wallis"); const [id, setId] = useState(runId); const [alpha, setAlpha] = useState("0.05"); const [groups, setGroups] = useState<Group[]>(initial); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);

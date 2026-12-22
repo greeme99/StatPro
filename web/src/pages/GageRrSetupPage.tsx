@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createGageRrRun } from "../api";
 import { Button } from "../components/Button";
+import { demoGageCsv } from "../demoData";
 
 type Measurement = { part: string; operator: string; measurement: number };
 
@@ -21,7 +22,7 @@ function parseRecords(source: string): Measurement[] | null {
 export function GageRrSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [recordsText, setRecordsText] = useState("part,operator,measurement\nP1,A,10\nP1,A,12\nP1,B,11\nP1,B,13\nP2,A,20\nP2,A,22\nP2,B,19\nP2,B,21");
+  const [recordsText, setRecordsText] = useState(demoGageCsv);
   const [multiplier, setMultiplier] = useState("6");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AUTH_SESSION_KEY } from "./auth";
 import type { StoredFishbone } from "./types";
+import { demoAttributeCounts, demoAttributeSizes, demoEwmaValues, demoXbarRSubgroups, demoXbarSSubgroups } from "./demoData";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -1217,7 +1218,7 @@ describe("StatPro UI", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/ewma") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/ewma") && (init as RequestInit | undefined)?.method === "POST");
     expect(JSON.parse(String((post?.[1] as RequestInit).body))).toMatchObject({
-      values: [50, 50, 50, 50, 50, 51, 51, 52, 52, 52, 52, 52],
+      values: demoEwmaValues,
       target: 50,
       sigma: 1,
       weight: 0.2,
@@ -1256,8 +1257,8 @@ describe("StatPro UI", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/xbar-s") && (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((post?.[1] as RequestInit).body));
-    expect(body.subgroups).toHaveLength(3);
-    expect(body.subgroups[0]).toHaveLength(10);
+    expect(body.subgroups).toHaveLength(demoXbarSSubgroups.length);
+    expect(body.subgroups[0]).toHaveLength(8);
     expect(body.rules).toBe("basic");
   });
 
@@ -1272,7 +1273,7 @@ describe("StatPro UI", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/xbar-r") && (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((post?.[1] as RequestInit).body));
-    expect(body.subgroups).toHaveLength(3);
+    expect(body.subgroups).toHaveLength(demoXbarRSubgroups.length);
     expect(body.subgroups[0]).toHaveLength(5);
     expect(body.rules).toBe("basic");
   });
@@ -1396,8 +1397,8 @@ describe("StatPro UI", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/p-chart") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/p-chart") && (init as RequestInit | undefined)?.method === "POST");
     expect(JSON.parse(String((post?.[1] as RequestInit).body))).toMatchObject({
-      nonconforming: [2, 3, 2, 3, 25],
-      sample_sizes: [100, 100, 100, 100, 100],
+      nonconforming: demoAttributeCounts,
+      sample_sizes: demoAttributeSizes,
     });
   });
 
