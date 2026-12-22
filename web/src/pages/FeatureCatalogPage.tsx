@@ -51,7 +51,7 @@ export function FeatureCatalogPage() {
   return (
     <div className="page" data-density="comfortable">
       <nav className="breadcrumb" aria-label="경로"><Link to="/home">홈 (Home)</Link><span>{catalog.title}</span></nav>
-      <section className="page-heading"><div><span className="eyebrow">STATPRO CATALOG</span><h1>{catalog.title}</h1><p>{catalog.description}</p></div></section>
+      <section className="page-heading"><div><span className="eyebrow">StatPro 기능 목록</span><h1>{catalog.title}</h1><p>{catalog.description}</p></div></section>
       <section className="feature-catalog" aria-label={`${catalog.title} 기능 목록`}>
         {catalog.items.map((item) => {
           const Icon = iconFor(item.status);

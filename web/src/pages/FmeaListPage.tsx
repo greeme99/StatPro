@@ -89,7 +89,7 @@ export function FmeaListPage() {
   return (
     <div className="page fmea-page" data-density="compact">
       <section className="page-heading">
-        <div><span className="eyebrow">RISK WORKBENCH</span><h1>FMEA Study</h1><p>고장 모드와 위험평가를 revision 단위로 기록하고 검토 상태를 관리합니다.</p></div>
+        <div><span className="eyebrow">위험 관리</span><h1>FMEA Study</h1><p>고장 모드와 위험평가를 revision 단위로 기록하고 검토 상태를 관리합니다.</p></div>
       </section>
 
       {analysisRunId && <section className="spc-evidence-note" aria-label="SPC 실행 증거 전달"><ShieldCheck aria-hidden="true" /><div><strong>SPC 실행 증거를 전달받았습니다</strong><p><strong>{analysisRunId}</strong>{inputDigest ? <> · 입력 다이제스트 <span className="digest">{inputDigest}</span></> : null}. 연구를 열거나 만든 다음 <strong>SPC/MSA 결과 연결</strong>에서 이 실행 ID를 선택하면 관리계획서에 저장·재검증됩니다.</p></div></section>}
@@ -98,7 +98,7 @@ export function FmeaListPage() {
 
       <section className="fmea-list-layout">
         <article className="panel">
-          <header className="panel-heading"><div><span className="eyebrow">STUDIES</span><h2>등록된 Study</h2></div><span>{studies.length}개</span></header>
+          <header className="panel-heading"><div><span className="eyebrow">Study 목록</span><h2>등록된 Study</h2></div><span>{studies.length}개</span></header>
           {state === "loading" && <div className="state-message"><p>FMEA 목록을 불러오는 중입니다.</p></div>}
           {state === "error" && <div className="state-message is-error"><AlertTriangle aria-hidden="true" /><h3>목록을 불러오지 못했습니다</h3><p>로컬 API 연결을 확인하세요.</p></div>}
           {demoState === "seeding" && <div className="state-message" role="status"><Sparkles aria-hidden="true" /><p>데모 PFMEA를 준비하는 중입니다.</p></div>}
@@ -107,7 +107,7 @@ export function FmeaListPage() {
         </article>
 
         <form className="panel compact-form" onSubmit={handleCreate}>
-          <header className="panel-heading"><div><span className="eyebrow">NEW STUDY</span><h2>Study 만들기</h2></div><FilePlus2 aria-hidden="true" /></header>
+          <header className="panel-heading"><div><span className="eyebrow">새 Study</span><h2>Study 만들기</h2></div><FilePlus2 aria-hidden="true" /></header>
           <div className="form-stack">
             <label className="field">Study ID<input ref={idRef} name="study_id" required defaultValue="PFMEA-001" /><small>저장 경로에 쓰이는 변경 불가 식별자</small></label>
             <label className="field">Study 이름<input name="name" required defaultValue="Connector Assembly" /></label>

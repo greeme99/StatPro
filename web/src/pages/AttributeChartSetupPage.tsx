@@ -76,7 +76,7 @@ export function AttributeChartSetupPage() {
     <div className="page form-page" data-density="comfortable">
       <Link className="back-link" to="/spc/control-charts?type=attributes"><ArrowLeft aria-hidden="true" /> 관리도 작업공간</Link>
       <section className="page-heading">
-        <div><span className="eyebrow">SPC / ATTRIBUTES</span><h1>속성 관리도 설정</h1><p>p·np·c·u와 과산포·과소산포를 보정하는 Laney P′·U′를 실행합니다.</p></div>
+        <div><span className="eyebrow">통계적 공정관리(SPC) · 계수형</span><h1>속성 관리도 설정</h1><p>p·np·c·u와 과산포·과소산포를 보정하는 Laney P′·U′를 실행합니다.</p></div>
       </section>
       {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
       <form className="analysis-form" onSubmit={submit}>

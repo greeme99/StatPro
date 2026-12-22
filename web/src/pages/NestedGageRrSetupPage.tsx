@@ -34,7 +34,7 @@ export function NestedGageRrSetupPage() {
   }
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/home/dmaic/measure"><ArrowLeft aria-hidden="true" /> DMAIC 측정(Measure)</Link>
-    <section className="page-heading"><div><span className="eyebrow">MSA / NESTED GAGE R&R</span><h1>중첩 Gage R&R 분석 설정</h1><p>파괴검사처럼 모든 작업자가 같은 부품을 측정할 수 없을 때, 작업자 내 고유 부품의 반복 측정으로 변동을 분리합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">측정시스템 분석(MSA) · 중첩 Gage R&R</span><h1>중첩 Gage R&R 분석 설정</h1><p>파괴검사처럼 모든 작업자가 같은 부품을 측정할 수 없을 때, 작업자 내 고유 부품의 반복 측정으로 변동을 분리합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 식별자와 변동 기준</h2><p>Study variation은 보고 배수이며 원자료나 분산 추정값을 바꾸지 않습니다.</p></div></header><div className="inline-fields"><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label><label className="field"><span>Study variation 배수</span><input type="number" min="0.0001" step="any" value={multiplier} onChange={(event) => setMultiplier(event.target.value)} required /></label></div></section>

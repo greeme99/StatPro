@@ -87,7 +87,7 @@ export function MenuPreviewPage() {
         </ol>
       </section>
       {favorites.length > 0 && <section className="home-favorites-panel" aria-labelledby="favorite-title">
-        <header className="preview-section-heading"><span className="eyebrow">FAVORITE WORKSPACES</span><h2 id="favorite-title">즐겨찾는 작업공간</h2><p>저장한 작업공간을 바로 열어 현재 업무를 이어갑니다.</p></header>
+        <header className="preview-section-heading"><span className="eyebrow">즐겨찾는 작업공간</span><h2 id="favorite-title">즐겨찾는 작업공간</h2><p>저장한 작업공간을 바로 열어 현재 업무를 이어갑니다.</p></header>
         <nav className="home-favorite-links" aria-label="즐겨찾는 작업공간 바로가기">{favorites.map((favorite) => <Link key={favorite.to} to={favorite.to}><Star aria-hidden="true" />{favorite.title}<ArrowRight aria-hidden="true" /></Link>)}</nav>
       </section>}
       <section className="home-core-panel" aria-labelledby="core-title">

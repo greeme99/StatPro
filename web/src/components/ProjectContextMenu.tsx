@@ -42,7 +42,7 @@ export function ProjectContextMenu() {
         <ChevronDown aria-hidden="true" />
       </button>
       {open && <section id="project-context-menu" className="project-context-menu" aria-label="현재 프로젝트 선택">
-        <header><div><span className="eyebrow">PROJECT CONTEXT</span><h2>현재 프로젝트</h2></div><button className="icon-button" type="button" aria-label="프로젝트 선택 닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></header>
+        <header><div><span className="eyebrow">프로젝트 맥락</span><h2>현재 프로젝트</h2></div><button className="icon-button" type="button" aria-label="프로젝트 선택 닫기" onClick={() => setOpen(false)}><X aria-hidden="true" /></button></header>
         <p>선택한 프로젝트는 작업공간을 이동해도 유지되며, 분석 근거 연결의 기본 대상이 됩니다.</p>
         <div className="project-context-list" role="listbox" aria-label="DMAIC 프로젝트">
           {loading && <span className="project-context-state">프로젝트를 불러오고 있습니다.</span>}

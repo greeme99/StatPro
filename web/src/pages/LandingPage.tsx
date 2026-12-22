@@ -60,8 +60,8 @@ export function LandingPage() {
           <div className="landing-brand"><span aria-hidden="true">S</span>StatPro</div>
           <h2>사내 계정 로그인</h2>
           <p>담당 프로젝트와 분석 이력을 이어서 확인하세요.</p>
-          <label>아이디 (ID)<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" placeholder="admin" aria-describedby={error ? "login-error" : undefined} autoFocus /></label>
-          <label>비밀번호 (Password)<input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" placeholder="admin123" aria-describedby={error ? "login-error" : undefined} /></label>
+          <label>아이디 (ID)<input value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" placeholder="아이디를 입력하세요" aria-describedby={error ? "login-error" : undefined} autoFocus /></label>
+          <label>비밀번호 (Password)<input value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" placeholder="비밀번호를 입력하세요" aria-describedby={error ? "login-error" : undefined} /></label>
           {error && <p className="landing-login-error" id="login-error" role="alert">{error}</p>}
           <button className="landing-login-button" type="submit">로그인</button>
           <div className="landing-demo-note"><ShieldCheck aria-hidden="true" /><div><strong>개발·테스트 계정</strong><span><code>admin</code> / <code>admin123</code>로 로그인할 수 있습니다.</span></div></div>

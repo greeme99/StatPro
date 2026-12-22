@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, Plus, Trash2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createParetoRun, getCheckSheet } from "../api";
+import { timestampRunId } from "../runId";
 
 type InputRow = { id: string; category: string; value: string };
 
@@ -59,7 +60,7 @@ export function ParetoWorkspacePage() {
     setError("");
     try {
       const run = await createParetoRun({
-        run_id: `pareto-${Date.now()}`,
+        run_id: timestampRunId("pareto"),
         subject,
         metric_kind: metricKind,
         threshold_percentage: threshold,
@@ -76,7 +77,7 @@ export function ParetoWorkspacePage() {
 
   return <div className="page pareto-workspace" data-density="comfortable">
     <Link className="back-link" to="/spc"><ArrowLeft aria-hidden="true" /> SPC 작업공간</Link>
-    <section className="spc-tool-hero"><span className="preview-icon"><BarChart3 aria-hidden="true" /></span><div><span className="eyebrow">PRIORITIZE · INVESTIGATE · ACT</span><h1>파레토 차트(Pareto Chart) 작업공간</h1><p>분류별 빈도·비용·손실을 한 척도로 정렬하고 누적 기여도를 확인해 조사할 문제의 순서를 정합니다.</p></div></section>
+    <section className="spc-tool-hero"><span className="preview-icon"><BarChart3 aria-hidden="true" /></span><div><span className="eyebrow">우선순위 · 조사 · 조치</span><h1>파레토 차트(Pareto Chart) 작업공간</h1><p>분류별 빈도·비용·손실을 한 척도로 정렬하고 누적 기여도를 확인해 조사할 문제의 순서를 정합니다.</p></div></section>
     <ol className="spc-process-rail" aria-label="파레토 분석 단계">
       <li><span>1</span><div><strong>설정</strong><p>대상과 기준을 정의합니다.</p></div></li>
       <li><span>2</span><div><strong>데이터</strong><p>분류별 값을 입력합니다.</p></div></li>

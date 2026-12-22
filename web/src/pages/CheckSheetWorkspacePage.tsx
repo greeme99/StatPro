@@ -46,7 +46,7 @@ export function CheckSheetWorkspacePage() {
 
   return <div className="page check-sheet-workspace" data-density="comfortable">
     <Link className="back-link" to="/spc"><ArrowLeft aria-hidden="true" /> SPC 작업공간</Link>
-    <section className="spc-tool-hero"><span className="preview-icon"><ClipboardCheck aria-hidden="true" /></span><div><span className="eyebrow">COLLECT · TALLY · PRIORITIZE</span><h1>체크 시트(Check Sheet) 작업공간</h1><p>현장 발생 사실을 동일한 분류 기준으로 기록하고 빈도를 집계해 파레토 분석과 관리도로 연결합니다.</p></div></section>
+    <section className="spc-tool-hero"><span className="preview-icon"><ClipboardCheck aria-hidden="true" /></span><div><span className="eyebrow">수집 · 집계 · 우선순위</span><h1>체크 시트(Check Sheet) 작업공간</h1><p>현장 발생 사실을 동일한 분류 기준으로 기록하고 빈도를 집계해 파레토 분석과 관리도로 연결합니다.</p></div></section>
     {!stored ? <section className="tool-workspace-panel"><header><h2>1. 수집 기준 정의</h2><p>공정과 분류 항목을 먼저 고정해 기록자의 해석 차이를 줄입니다.</p></header><form className="check-sheet-form" onSubmit={create}>
       <label>체크 시트 ID<input name="sheet_id" defaultValue="assembly-defects" required /></label>
       <label>제목<input name="title" defaultValue="조립 외관 불량" required /></label>

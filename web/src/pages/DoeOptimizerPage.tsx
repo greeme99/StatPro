@@ -153,7 +153,7 @@ export function DoeOptimizerPage() {
 
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
-    <section className="page-heading"><div><span className="eyebrow">DOE / RESPONSE OPTIMIZER</span><h1>다중 응답 desirability 최적화</h1><p>같은 완전요인 설계의 여러 응답을 목표·최대·최소 기준으로 함께 최적화합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">실험계획법(DOE) · 반응 최적화</span><h1>다중 응답 desirability 최적화</h1><p>같은 완전요인 설계의 여러 응답을 목표·최대·최소 기준으로 함께 최적화합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 설정</h2><p>불변 Run ID와 응답 배열의 공통 실행 수를 지정합니다.</p></div></header><div className="inline-fields"><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label><label className="field"><span>반복 수</span><input type="number" min="1" value={replicates} onChange={(event) => setReplicates(Number(event.target.value))} required /></label><label className="field"><span>중심점 수</span><input type="number" min="0" value={centerPoints} onChange={(event) => setCenterPoints(Number(event.target.value))} required /></label></div></section>

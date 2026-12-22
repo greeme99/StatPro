@@ -101,7 +101,7 @@ export function QualityDashboardPage() {
     <div className="page quality-dashboard">
       <nav className="breadcrumbs" aria-label="현재 위치"><Link to="/home">홈 (Home)</Link><span>/</span><span>품질 대시보드 (Quality Dashboard)</span></nav>
       <header className="page-heading">
-        <div><span className="eyebrow">RESULT-BASED QUALITY MONITORING</span><h1>품질 대시보드 (Quality Dashboard)</h1><p>검증·저장된 분석 결과의 수치만 지표로 투영하여 현장 판단 근거와 원본 분석 이력을 함께 확인합니다.</p></div>
+        <div><span className="eyebrow">결과 기반 품질 모니터링</span><h1>품질 대시보드 (Quality Dashboard)</h1><p>검증·저장된 분석 결과의 수치만 지표로 투영하여 현장 판단 근거와 원본 분석 이력을 함께 확인합니다.</p></div>
       </header>
 
       <ol className="quality-process-rail" aria-label="품질 지표 운영 흐름">
@@ -122,7 +122,7 @@ export function QualityDashboardPage() {
 
       <div className="quality-layout">
         <section className="workspace-section">
-          <header><span className="eyebrow">CURRENT SNAPSHOTS</span><h2>현장 품질 지표</h2><p>자동 갱신값이 아니라 생성 시점의 불변 스냅샷입니다. 새 분석 결과는 새 지표로 명시적으로 연결합니다.</p></header>
+          <header><span className="eyebrow">현재 스냅샷</span><h2>현장 품질 지표</h2><p>자동 갱신값이 아니라 생성 시점의 불변 스냅샷입니다. 새 분석 결과는 새 지표로 명시적으로 연결합니다.</p></header>
           {state === "loading" ? <div className="state-message"><Activity /><p>저장된 지표를 불러오는 중입니다.</p></div> : metrics.length === 0 ? <div className="state-message"><Database /><h3>연결된 지표가 없습니다</h3><p>오른쪽에서 저장된 분석 Run과 수치 경로를 선택해 첫 지표를 만드세요.</p></div> : (
             <div className="quality-metric-grid">
               {metrics.map(({ metric }) => (
@@ -139,7 +139,7 @@ export function QualityDashboardPage() {
         </section>
 
         <form className="workspace-section quality-source-form" onSubmit={submit}>
-          <header><span className="eyebrow">SOURCE CONTRACT</span><h2>분석 결과 지표 연결</h2><p>ResultBundle의 tables, diagnostics, parameters 아래에 있는 유한 수치 하나만 연결할 수 있습니다.</p></header>
+          <header><span className="eyebrow">데이터 출처</span><h2>분석 결과 지표 연결</h2><p>분석 결과의 표·진단·설정값 중 숫자 하나를 골라 지표로 연결합니다.</p></header>
           <label className="field">저장된 분석 Run<select required value={form.runId} onChange={(event) => update("runId", event.target.value)}><option value="">Run 선택</option>{runs.map((run) => <option value={run.run_id} key={run.run_id}>{run.run_id} · {run.result.analysis_type}</option>)}</select></label>
           <label className="field">지표 ID<input required pattern="[A-Za-z0-9][A-Za-z0-9._-]*" value={form.metricId} onChange={(event) => update("metricId", event.target.value)} placeholder="line-1-yield" /></label>
           <label className="field">지표 이름<input required value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="1라인 수율" /></label>
