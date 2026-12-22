@@ -13,7 +13,16 @@ authors = [{ name = "StatPro Team" }]
 dependencies = ["pyarrow>=19,<20"]
 
 [project.optional-dependencies]
-api = ["fastapi>=0.123,<1", "uvicorn>=0.38,<1"]
+# The hosted API carries the advanced packages too: negative binomial regression, Gage R&R REML and
+# DMAIC Word reports import them, and the Render build installs only ".[api]".
+api = [
+    "fastapi>=0.123,<1",
+    "uvicorn>=0.38,<1",
+    "numpy>=2.0,<3",
+    "scipy>=1.14,<2",
+    "statsmodels>=0.14,<1",
+    "python-docx>=1.1,<2",
+]
 test = ["fastapi>=0.123,<1", "httpx2>=2.14,<3", "jsonschema>=4.23,<5"]
 identity = ["PyJWT[crypto]>=2.10,<3"]
 codex = ["openai-codex"]

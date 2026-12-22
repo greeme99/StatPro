@@ -3144,7 +3144,7 @@
         },
         {
           "name": "statpro:extras",
-          "value": "advanced"
+          "value": "advanced,api"
         }
       ]
     },
@@ -3228,7 +3228,7 @@
         },
         {
           "name": "statpro:extras",
-          "value": "advanced"
+          "value": "advanced,api"
         }
       ]
     },
@@ -3270,7 +3270,7 @@
         },
         {
           "name": "statpro:extras",
-          "value": "advanced"
+          "value": "advanced,api"
         }
       ]
     },
@@ -3291,7 +3291,7 @@
         },
         {
           "name": "statpro:extras",
-          "value": "advanced"
+          "value": "advanced,api"
         }
       ]
     },
