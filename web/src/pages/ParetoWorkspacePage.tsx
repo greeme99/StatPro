@@ -2,17 +2,12 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BarChart3, Plus, Trash2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createParetoRun, getCheckSheet } from "../api";
+import { demoParetoCounts } from "../demoData";
 import { timestampRunId } from "../runId";
 
 type InputRow = { id: string; category: string; value: string };
 
-const sampleRows: InputRow[] = [
-  { id: "sample-1", category: "스크래치", value: "42" },
-  { id: "sample-2", category: "오염", value: "25" },
-  { id: "sample-3", category: "찍힘", value: "14" },
-  { id: "sample-4", category: "조립 불량", value: "9" },
-  { id: "sample-5", category: "기타", value: "5" },
-];
+const sampleRows: InputRow[] = demoParetoCounts.map(([category, value], index) => ({ id: `sample-${index + 1}`, category: String(category), value: String(value) }));
 
 function emptyRow(index: number): InputRow {
   return { id: `row-${Date.now()}-${index}`, category: "", value: "" };
@@ -22,7 +17,7 @@ export function ParetoWorkspacePage() {
   const [search] = useSearchParams();
   const sourceSheet = search.get("sourceSheet");
   const navigate = useNavigate();
-  const [rows, setRows] = useState<InputRow[]>([emptyRow(1), emptyRow(2), emptyRow(3)]);
+  const [rows, setRows] = useState<InputRow[]>(() => search.get("example") === "demo" ? sampleRows : [emptyRow(1), emptyRow(2), emptyRow(3)]);
   const [subject, setSubject] = useState("품질 문제 우선순위");
   const [metricKind, setMetricKind] = useState<"frequency" | "cost" | "loss">("frequency");
   const [threshold, setThreshold] = useState(80);

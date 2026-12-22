@@ -78,6 +78,11 @@ const PairedMeanPowerPage = lazyNamed(() => import("./pages/PairedMeanPowerPage"
 const OneWayAnovaPowerPage = lazyNamed(() => import("./pages/OneWayAnovaPowerPage"), "OneWayAnovaPowerPage");
 const OneSampleTSetupPage = lazyNamed(() => import("./pages/OneSampleTSetupPage"), "OneSampleTSetupPage");
 const OneSampleProportionPage = lazyNamed(() => import("./pages/OneSampleProportionPage"), "OneSampleProportionPage");
+const PlaybookListPage = lazyNamed(() => import("./pages/PlaybookPages"), "PlaybookListPage");
+const PlaybookDetailPage = lazyNamed(() => import("./pages/PlaybookPages"), "PlaybookDetailPage");
+const ManualIndexPage = lazyNamed(() => import("./pages/ManualPages"), "ManualIndexPage");
+const ManualTopicPage = lazyNamed(() => import("./pages/ManualPages"), "ManualTopicPage");
+const ManualGlossaryPage = lazyNamed(() => import("./pages/ManualPages"), "ManualGlossaryPage");
 const TwoSampleProportionPage = lazyNamed(() => import("./pages/TwoSampleProportionPage"), "TwoSampleProportionPage");
 
 function ProtectedApp({ children }: { children: ReactNode }) {
@@ -174,6 +179,11 @@ function WorkspaceRoutes() {
         <Route path="/home/dmaic/improve/implementation-plan" element={<DmaicImplementationPlanWorkspacePage />} />
         <Route path="/home/dmaic/control" element={<DmaicControlWorkspacePage />} />
         <Route path="/home/learning" element={<LearningResourcesPreviewPage />} />
+        <Route path="/playbooks" element={<PlaybookListPage />} />
+        <Route path="/playbooks/:playbookId" element={<PlaybookDetailPage />} />
+        <Route path="/manual" element={<ManualIndexPage />} />
+        <Route path="/manual/glossary" element={<ManualGlossaryPage />} />
+        <Route path="/manual/:topicId" element={<ManualTopicPage />} />
         <Route path="/ui-preview" element={<Navigate to="/home" replace />} />
         <Route path="/ui-preview/dmaic" element={<Navigate to="/home/dmaic" replace />} />
         <Route path="/ui-preview/learning" element={<Navigate to="/home/learning" replace />} />

@@ -1033,3 +1033,59 @@ h1, h2, h3 { word-break: keep-all; text-wrap: balance; }
 .result-report-menu > summary::-webkit-details-marker { display: none; }
 .report-popover .button { justify-content: flex-start; width: 100%; }
 .report-popover .report-template-control { display: grid; gap: var(--space-1); padding: var(--space-2); }
+
+/* Header guide menus (playbook, user manual) */
+.guide-menu-popover { width: min(30rem, calc(100vw - var(--space-8))); max-height: min(36rem, calc(100vh - 6rem)); overflow-y: auto; }
+.guide-menu-groups, .guide-menu-links { display: grid; gap: var(--space-2); margin: var(--space-0); padding: var(--space-0); list-style: none; }
+.guide-menu-group { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); background: var(--color-bg-surface); }
+.guide-menu-group:hover { border-color: var(--color-action); }
+.guide-menu-group small, .guide-menu-links small { color: var(--color-text-secondary); font-size: var(--font-caption-size); }
+.guide-menu-links { margin-block-start: var(--space-2); padding-inline-start: var(--space-4); }
+.guide-menu-links a { display: block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--color-text-primary); font-size: var(--font-caption-size); }
+.guide-menu-links a:hover { color: var(--color-action); background: var(--color-bg-hover); }
+
+/* Playbook and manual pages */
+.menu-path { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: var(--space-0); padding: var(--space-0); list-style: none; font-size: var(--font-caption-size); color: var(--color-text-secondary); }
+.menu-path li { display: inline-flex; }
+.menu-path a { color: var(--color-action); font-weight: 600; }
+.menu-path > svg { width: var(--space-4); height: var(--space-4); flex: none; }
+.playbook-list, .manual-topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-4); }
+.playbook-list-item > p, .manual-topic-card > p { margin: var(--space-4) var(--card-pad) 0; color: var(--color-text-secondary); }
+.playbook-list-item > .text-link, .manual-topic-card > .text-link { display: inline-flex; align-items: center; gap: var(--space-1); margin: var(--space-2) var(--card-pad) var(--space-4); }
+.playbook-toc { margin-bottom: var(--space-8); padding: var(--card-pad); }
+.playbook-toc > ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-4); margin: var(--space-0); padding: var(--space-0); list-style: none; }
+.playbook-toc ul { margin: var(--space-2) var(--space-0) var(--space-0); padding-inline-start: var(--space-4); font-size: var(--font-caption-size); }
+.playbook-toc a { color: var(--color-text-primary); }
+.playbook-toc a:hover { color: var(--color-action); }
+.playbook-chapter, .manual-section { display: grid; gap: var(--space-4); margin-bottom: var(--space-8); scroll-margin-top: var(--space-8); }
+.playbook-chapter > header h2, .manual-section > header h2 { margin: var(--space-1) var(--space-0); }
+.playbook-chapter > header p, .manual-section > header p { margin: var(--space-0); color: var(--color-text-secondary); }
+.playbook-scenario { scroll-margin-top: var(--space-8); }
+.playbook-scenario h3 { margin: var(--space-1) var(--space-0) var(--space-0); }
+.playbook-scenario-body, .manual-block-body { display: grid; gap: var(--space-4); padding: var(--card-pad); }
+.playbook-question { display: grid; gap: var(--space-1); margin: var(--space-0); font-size: 1.05em; }
+.playbook-question strong, .playbook-facts dt { color: var(--color-text-secondary); font-size: var(--font-caption-size); font-weight: 600; }
+.playbook-screens h4, .playbook-datasets h4 { margin: var(--space-0) var(--space-0) var(--space-2); }
+.playbook-screens ul { display: grid; gap: var(--space-2); margin: var(--space-0) var(--space-0) var(--space-3); padding: var(--space-0); list-style: none; }
+.playbook-screens li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.playbook-open { display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; justify-self: start; }
+.playbook-open svg { width: var(--space-4); height: var(--space-4); }
+.playbook-facts, .manual-terms { display: grid; gap: var(--space-3); margin: var(--space-0); }
+.playbook-facts div, .manual-terms div { display: grid; grid-template-columns: minmax(7rem, 10rem) 1fr; gap: var(--space-3); }
+.playbook-facts dd, .manual-terms dd { margin: var(--space-0); }
+.manual-terms { padding: var(--card-pad); }
+.manual-terms dt { font-weight: 600; }
+.playbook-datasets { display: grid; gap: var(--space-3); }
+.playbook-dataset { display: grid; gap: var(--space-3); padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-surface); }
+.playbook-dataset > header { display: flex; align-items: flex-start; gap: var(--space-2); }
+.playbook-dataset > header svg { width: var(--space-5); height: var(--space-5); color: var(--color-action); flex: none; }
+.playbook-dataset > header div { display: grid; }
+.playbook-dataset > header small { color: var(--color-text-secondary); font-size: var(--font-caption-size); }
+.playbook-dataset-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.manual-block { margin-bottom: var(--space-4); }
+.manual-steps, .manual-knowledge { display: grid; gap: var(--space-2); margin: var(--space-0); padding-inline-start: var(--space-6); }
+.manual-knowledge { padding: var(--card-pad) var(--card-pad) var(--card-pad) calc(var(--card-pad) + var(--space-4)); list-style: disc; }
+.manual-steps { list-style: decimal; }
+@media (max-width: 1023px) {
+  .playbook-facts div, .manual-terms div { grid-template-columns: 1fr; gap: var(--space-1); }
+}

@@ -7,6 +7,8 @@ const pages = [
   ["실제 데이터 작업표", "/data/ux-audit"],
   ["분석 선택", "/analyses"],
   ["결과 및 보고서", "/catalog/reports"],
+  ["플레이북 Playbook-01", "/playbooks/playbook-01"],
+  ["사용설명서 화면 설명", "/manual/capability"],
 ] as const;
 
 const worksheet = {
