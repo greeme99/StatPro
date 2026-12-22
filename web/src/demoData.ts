@@ -82,6 +82,9 @@ export const demoWorksheets: DemoWorksheet[] = [
   { key: "ewma-cusum", name: "[데모] 작은 이동 감시 (EWMA·CUSUM)", purpose: "EWMA·CUSUM 관리도 (목표 50, σ 1, 각 30개)", csv: csv(["순번", "EWMA값", "CUSUM값"], demoEwmaValues.map((value, index) => [index + 1, value, demoCusumValues[index]])) },
   { key: "two-groups", name: "[데모] 독립 두 집단 (개선 전·후 로트)", purpose: "독립표본 t·Mann–Whitney (각 15개)", csv: csv(["집단", "측정값"], [...demoGroupBefore.map((value) => ["개선 전", value]), ...demoGroupAfter.map((value) => ["개선 후", value])]) },
   { key: "one-sample", name: "[데모] 목표값 비교 측정", purpose: "단일 표본 t-검정 (20개, 목표 100)", csv: csv(["순번", "측정값"], demoOneSampleValues.map((value, index) => [index + 1, value])) },
+  { key: "supplier-lot", name: "[데모] 공급사 입고 검사 판정", purpose: "단일 비율 검정 (100개 중 불량 20, 계약 불량률 5%)", csv: csv(["검사번호", "판정"], Array.from({ length: 100 }, (_, index) => [index + 1, index % 5 === 2 ? "불량" : "양품"])) },
+  { key: "line-defects", name: "[데모] 라인별 검사 판정", purpose: "두 비율 비교 (라인 A 100개 중 20, 라인 B 100개 중 5 불량)", csv: csv(["라인", "검사번호", "판정"], [...Array.from({ length: 100 }, (_, index) => ["라인 A", index + 1, index % 5 === 2 ? "불량" : "양품"]), ...Array.from({ length: 100 }, (_, index) => ["라인 B", index + 1, index % 20 === 7 ? "불량" : "양품"])]) },
+  { key: "shift-pass", name: "[데모] 교대별 합격 판정", purpose: "카이제곱 독립성 검정 (주간·야간 각 100개)", csv: csv(["교대", "검사번호", "판정"], [...Array.from({ length: 100 }, (_, index) => ["주간", index + 1, index % 10 === 4 ? "불합격" : "합격"]), ...Array.from({ length: 100 }, (_, index) => ["야간", index + 1, index % 10 < 3 ? "불합격" : "합격"])]) },
 ];
 
 export function findDemoWorksheet(key: string): DemoWorksheet | undefined {
