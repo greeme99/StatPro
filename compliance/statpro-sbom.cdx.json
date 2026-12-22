@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:842e84df-6960-594f-a152-f719c63bad4d",
+  "serialNumber": "urn:uuid:c1d3d1d6-f428-5f53-a1ec-f36e8e51b33c",
   "version": 1,
   "metadata": {
     "component": {
@@ -13,7 +13,7 @@
     "properties": [
       {
         "name": "statpro:npm-lock-sha256",
-        "value": "842e84df6960794f6152f719c63bad4d260cd577aa62966fd024098fdfc96a65"
+        "value": "c1d3d1d6f4285f53f1ecf36e8e51b33c26d10d3acd9fd6c38de56e018893890a"
       },
       {
         "name": "statpro:python-resolution",
@@ -60,6 +60,19 @@
         }
       ],
       "purl": "pkg:npm/@asamuzakjp/dom-selector@10.0.4"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/@axe-core/playwright@4.14.0",
+      "name": "@axe-core/playwright",
+      "version": "4.14.0",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ],
+      "purl": "pkg:npm/@axe-core/playwright@4.14.0"
     },
     {
       "type": "library",
@@ -281,6 +294,19 @@
         }
       ],
       "purl": "pkg:npm/@oxc-project/types@0.154.0"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/@playwright/test@1.65.1",
+      "name": "@playwright/test",
+      "version": "1.65.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "purl": "pkg:npm/@playwright/test@1.65.1"
     },
     {
       "type": "library",
@@ -1337,6 +1363,19 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/axe-core@4.14.1",
+      "name": "axe-core",
+      "version": "4.14.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "MPL-2.0"
+        }
+      ],
+      "purl": "pkg:npm/axe-core@4.14.1"
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/bidi-js@1.1.0",
       "name": "bidi-js",
       "version": "1.1.0",
@@ -2374,6 +2413,32 @@
         }
       ],
       "purl": "pkg:npm/picomatch@4.0.7"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/playwright-core@1.65.1",
+      "name": "playwright-core",
+      "version": "1.65.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "purl": "pkg:npm/playwright-core@1.65.1"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/playwright@1.65.1",
+      "name": "playwright",
+      "version": "1.65.1",
+      "scope": "optional",
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ],
+      "purl": "pkg:npm/playwright@1.65.1"
     },
     {
       "type": "library",

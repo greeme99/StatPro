@@ -18,8 +18,8 @@ const ParetoChart = lazy(() => import("../components/ParetoChart").then((module)
 
 type WorksheetSource = { worksheet_id: string; worksheet_revision: number; worksheet_digest: string; column_name: string };
 
-function worksheetSourceFrom(parameters: Record<string, unknown>): WorksheetSource | null {
-  const source = parameters.worksheet_source;
+function worksheetSourceFrom(parameters: Record<string, unknown> | undefined): WorksheetSource | null {
+  const source = parameters?.worksheet_source;
   if (!source || typeof source !== "object") return null;
   const record = source as Record<string, unknown>;
   return typeof record.worksheet_id === "string" && typeof record.worksheet_revision === "number" && typeof record.worksheet_digest === "string" && typeof record.column_name === "string"

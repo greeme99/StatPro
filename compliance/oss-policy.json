@@ -29,6 +29,8 @@
     "uvicorn": {"declared_license": "BSD-3-Clause", "purpose": "Loopback ASGI server", "boundary": "Optional api extra"}
   },
   "npm_direct_dependencies": {
+    "@axe-core/playwright": {"purpose": "Automated accessibility checks in browser end-to-end tests"},
+    "@playwright/test": {"purpose": "Browser end-to-end regression tests"},
     "@tailwindcss/vite": {"purpose": "Design-token CSS build integration"},
     "@testing-library/jest-dom": {"purpose": "DOM accessibility assertions"},
     "@testing-library/react": {"purpose": "React workflow tests"},

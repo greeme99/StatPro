@@ -9,6 +9,7 @@ import json
 import math
 import re
 import os
+import shutil
 import subprocess
 import tempfile
 import zipfile
@@ -141,13 +142,21 @@ def render_doe_report_html(report: Mapping[str, Any]) -> bytes:
     return "".join(parts).encode("utf-8")
 
 
-def render_doe_report_pdf(report: Mapping[str, Any], *, browser_path: str | None = None) -> bytes:
-    """Render a review PDF with a local Chromium-compatible browser and Korean font stack."""
+def find_pdf_browser(browser_path: str | None = None) -> Path | None:
+    """Locate a Chromium-compatible browser: explicit path, env var, Windows installs, then PATH."""
 
     candidates = [browser_path, os.getenv("STATPRO_PDF_BROWSER_PATH"),
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-        r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
-    executable = next((Path(path) for path in candidates if path and Path(path).is_file()), None)
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        *(shutil.which(name) for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"))]
+    return next((Path(path) for path in candidates if path and Path(path).is_file()), None)
+
+
+def render_doe_report_pdf(report: Mapping[str, Any], *, browser_path: str | None = None) -> bytes:
+    """Render a review PDF with a local Chromium-compatible browser and Korean font stack."""
+
+    executable = find_pdf_browser(browser_path)
     if executable is None:
         raise AnalysisInputError("pdf_renderer_unavailable", "A local Edge or Chrome PDF renderer is required.", "pdf")
     with tempfile.TemporaryDirectory(prefix="statpro-doe-pdf-") as directory:
