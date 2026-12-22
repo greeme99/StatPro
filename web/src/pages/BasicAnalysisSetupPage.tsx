@@ -3,6 +3,7 @@ import { type FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createBestSubsetsOlsRun, createDescriptiveStatisticsRun, createInteractionOlsRun, createJarqueBeraNormalityRun, createLinearOlsRun, createLogisticRegressionRun, createNegativeBinomialRegressionRun, createOlsValidationRun, createPoissonRegressionRun, createPolynomialOlsRun, createRegularizedLinearRun, createStepwiseOlsRun } from "../api";
 import { Button } from "../components/Button";
+import { demoCapabilityValues, lines } from "../demoData";
 
 type PredictorInput = { id: number; name: string; values: string };
 
@@ -25,7 +26,7 @@ export function BasicAnalysisSetupPage() {
   const logistic = useLocation().pathname.endsWith("/logistic");
   const navigate = useNavigate();
   const [runId, setRunId] = useState(id(normality ? "normality" : descriptive ? "descriptive" : logistic ? "logistic" : negativeBinomial ? "negative-binomial" : poisson ? "poisson" : polynomial ? "polynomial" : interaction ? "interaction" : stepwise ? "stepwise" : validation ? "validation" : bestSubsets ? "best-subsets" : regularized ? "regularized" : "regression"));
-  const [values, setValues] = useState(logistic ? "0\n1\n0\n1\n1\n0\n1\n0" : poisson || negativeBinomial ? "1\n2\n3\n5\n8\n13" : "98.7\n99.2\n100.1\n99.5\n100.4\n101.0");
+  const [values, setValues] = useState(logistic ? "0\n1\n0\n1\n1\n0\n1\n0" : poisson || negativeBinomial ? "1\n2\n3\n5\n8\n13" : descriptive || normality ? lines(demoCapabilityValues) : "98.7\n99.2\n100.1\n99.5\n100.4\n101.0");
   const [responseName, setResponseName] = useState("수율");
   const [predictors, setPredictors] = useState<PredictorInput[]>(() => interaction ? [initialPredictor(), interactionPredictor()] : [initialPredictor()]);
   const [alpha, setAlpha] = useState("0.05");
@@ -63,7 +64,7 @@ export function BasicAnalysisSetupPage() {
     }
     const names = predictorColumns.map((predictor) => predictor.name.trim());
     const uniqueNames = new Set(names.map((name) => name.toLocaleLowerCase("ko-KR")));
-    if (!normality && (names.some((name) => !name) || uniqueNames.size !== names.length || predictorColumns.some((predictor) => predictor.parsed.length !== parsed.length || predictor.parsed.some((value) => !Number.isFinite(value))))) {
+    if (!normality && !descriptive && (names.some((name) => !name) || uniqueNames.size !== names.length || predictorColumns.some((predictor) => predictor.parsed.length !== parsed.length || predictor.parsed.some((value) => !Number.isFinite(value))))) {
       setError("설명변수 이름은 서로 달라야 하며, 모든 X 값은 응답값과 같은 개수의 유한한 숫자여야 합니다.");
       return;
     }
@@ -71,7 +72,7 @@ export function BasicAnalysisSetupPage() {
       setError("교호작용 회귀는 결합 효과를 추정할 서로 다른 설명변수 2개 이상이 필요합니다.");
       return;
     }
-    if (!normality && parsed.length <= expandedTermCount + 1) {
+    if (!normality && !descriptive && parsed.length <= expandedTermCount + 1) {
       setError("회귀는 절편과 설명변수 항을 추정한 뒤에도 최소 1개의 잔차 자유도가 필요합니다. 관측값을 늘리거나 설명변수 또는 차수를 줄이세요.");
       return;
     }

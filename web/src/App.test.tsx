@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AUTH_SESSION_KEY } from "./auth";
 import type { StoredFishbone } from "./types";
-import { demoAttributeCounts, demoAttributeSizes, demoEwmaValues, demoXbarRSubgroups, demoXbarSSubgroups } from "./demoData";
+import { demoAttributeCounts, demoAttributeSizes, demoCapabilityValues, demoEwmaValues, demoXbarRSubgroups, demoXbarSSubgroups } from "./demoData";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -279,7 +279,21 @@ describe("StatPro UI", () => {
 
     await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/descriptive-statistics") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const call = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/descriptive-statistics") && (init as RequestInit | undefined)?.method === "POST");
-    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ values: [98.7, 99.2, 100.1, 99.5, 100.4, 101.0], variable_name: "수율", alpha: 0.05 });
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toMatchObject({ values: demoCapabilityValues, variable_name: "수율", alpha: 0.05 });
+  });
+
+  it("summarizes any number of measurements without regression predictor checks", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).endsWith("/health")) return new Response(JSON.stringify({ ok: true, engine_version: "0.6.0", local_only: true }), { status: 200 });
+      return new Response(JSON.stringify({ run_id: "descriptive-test", storage_version: 1, etag: "a".repeat(64), result: { analysis_type: "descriptive.univariate", engine_version: "0.6.0", input_digest: "b".repeat(64), warnings: [], assumptions: [], provenance: [], parameters: {}, diagnostics: {}, tables: {}, plots: {} } }), { status: 201 });
+    });
+    render(<MemoryRouter initialEntries={["/analyses/descriptive-statistics"]}><App /></MemoryRouter>);
+    const values = await screen.findByRole("textbox", { name: /측정값|요약할/ });
+    await userEvent.clear(values);
+    await userEvent.type(values, "10 11 12 13 14 15 16 17 18 19");
+    await userEvent.click(screen.getByRole("button", { name: "기초통계 실행" }));
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/descriptive-statistics") && (init as RequestInit | undefined)?.method === "POST")).toBe(true));
   });
 
   it("submits categorical OLS with the selected reference level", async () => {
@@ -1428,6 +1442,9 @@ describe("StatPro UI", () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
     render(<MemoryRouter initialEntries={["/analyses/spc/attribute"]}><App /></MemoryRouter>);
     await userEvent.selectOptions(await screen.findByRole("combobox", { name: "관리도" }), "np");
+    const counts = screen.getByRole("textbox", { name: /^부적합품 수/ });
+    await userEvent.clear(counts);
+    await userEvent.type(counts, "2 3 2 3 4");
     const sizes = screen.getByRole("textbox", { name: /^표본 크기/ });
     await userEvent.clear(sizes);
     await userEvent.type(sizes, "100 120 100 100 100");
@@ -1746,7 +1763,7 @@ describe("StatPro UI", () => {
     await userEvent.type(responses, "10 11 12");
     await userEvent.click(screen.getByRole("button", { name: "DOE 분석 실행" }));
 
-    expect(await screen.findByText(/응답값 8개가 필요합니다/)).toBeInTheDocument();
+    expect(await screen.findByText(/응답값 16개가 필요합니다/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "POST")).toBe(false);
     expect(responses).toHaveFocus();
   });
@@ -1763,7 +1780,7 @@ describe("StatPro UI", () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "POST")).toBe(true));
     const post = fetchMock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((post?.[1] as RequestInit).body));
-    expect(body.prediction_points).toEqual([{ A: 0.75, B: 15 }]);
+    expect(body.prediction_points).toEqual([{ 온도: 200, 압력: 65, 시간: 30 }]);
     expect(body.optimization_goal).toBe("maximize");
     expect(body.blocks).toBe(2);
   });
@@ -2464,7 +2481,7 @@ describe("StatPro UI", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "part" }));
     await userEvent.click(screen.getByRole("button", { name: "선택 열 revision 저장" }));
 
-    expect(await screen.findByText(/revision 2/)).toBeInTheDocument();
+    expect(await screen.findByText("새 revision 2이 저장되었습니다.")).toBeInTheDocument();
     const selectionCall = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/v1/worksheets/ws-select/select-columns") && (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((selectionCall?.[1] as RequestInit).body));
     expect(body).toMatchObject({ expected_storage_version: 1, column_names: ["value"] });
@@ -2486,7 +2503,7 @@ describe("StatPro UI", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "새 열 이름" }), "component");
     await userEvent.click(screen.getByRole("button", { name: "열 이름 revision 저장" }));
 
-    expect(await screen.findByText(/revision 2/)).toBeInTheDocument();
+    expect(await screen.findByText("새 revision 2이 저장되었습니다.")).toBeInTheDocument();
     const renameCall = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/v1/worksheets/ws-rename/rename-column") && (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((renameCall?.[1] as RequestInit).body));
     expect(body).toMatchObject({ expected_storage_version: 1, column_name: "part", new_column_name: "component" });
@@ -2518,7 +2535,7 @@ describe("StatPro UI", () => {
     await userEvent.type(screen.getByRole("textbox", { name: /^오른쪽 키 열/ }), "part");
     await userEvent.click(screen.getByRole("button", { name: "내부 조인 revision 저장" }));
 
-    expect(await screen.findByText(/revision 2/)).toBeInTheDocument();
+    expect(await screen.findByText("새 revision 2이 저장되었습니다.")).toBeInTheDocument();
     const joinCall = fetchMock.mock.calls.find(([url, init]) => String(url).endsWith("/v1/worksheets/ws-left/inner-join") && (init as RequestInit | undefined)?.method === "POST");
     const body = JSON.parse(String((joinCall?.[1] as RequestInit).body));
     expect(body).toMatchObject({ expected_storage_version: 1, right_worksheet_id: "ws-right", left_column: "part", right_column: "part" });

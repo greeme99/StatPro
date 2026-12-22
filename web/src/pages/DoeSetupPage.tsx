@@ -3,6 +3,7 @@ import { type FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createDoeAnalysisRun } from "../api";
 import { Button } from "../components/Button";
+import { demoDoeFactors, demoDoePredictionLevels, demoDoeResponses, lines } from "../demoData";
 
 type FactorInput = { name: string; low: string; high: string };
 
@@ -15,18 +16,15 @@ export function DoeSetupPage() {
   const navigate = useNavigate();
   const responseRef = useRef<HTMLTextAreaElement>(null);
   const [runId, setRunId] = useState(defaultRunId);
-  const [responseName, setResponseName] = useState("Strength");
-  const [factors, setFactors] = useState<FactorInput[]>([
-    { name: "A", low: "0", high: "1" },
-    { name: "B", low: "10", high: "20" },
-  ]);
+  const [responseName, setResponseName] = useState("강도");
+  const [factors, setFactors] = useState<FactorInput[]>(() => demoDoeFactors.map((factor) => ({ ...factor })));
   const [replicates, setReplicates] = useState(2);
   const [centerPoints, setCenterPoints] = useState(0);
   const [blocks, setBlocks] = useState<1 | 2 | 4 | 8 | 16>(1);
   const [interactionOrder, setInteractionOrder] = useState(2);
-  const [predictionLevels, setPredictionLevels] = useState(["0.75", "15"]);
+  const [predictionLevels, setPredictionLevels] = useState(() => [...demoDoePredictionLevels]);
   const [optimizationGoal, setOptimizationGoal] = useState<"maximize" | "minimize">("maximize");
-  const [responses, setResponses] = useState("10\n14\n12\n20\n12\n16\n10\n22");
+  const [responses, setResponses] = useState(() => lines(demoDoeResponses));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const parsedResponses = useMemo(
