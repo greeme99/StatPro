@@ -153,7 +153,7 @@ export function AnalysisSelectionPage() {
         <Route aria-hidden="true" />
       </header>
 
-      {worksheetId && <aside className="method-note workflow-source-context" aria-label="선택한 작업표 맥락"><strong>선택한 작업표</strong><p><code>{worksheetId}</code>{worksheetRevision ? ` · revision ${worksheetRevision}` : ""}에서 분석 목적을 고릅니다. 이 단계는 원본 값을 자동 전송하지 않으므로, 다음 화면에서 사용할 열과 측정값을 검토해 명시적으로 입력하세요.</p></aside>}
+      {worksheetId && <aside className="method-note workflow-source-context" aria-label="선택한 작업표 맥락"><strong>선택한 작업표</strong><p><code>{worksheetId}</code>{worksheetRevision ? ` · revision ${worksheetRevision}` : ""}에서 분석 목적을 고릅니다. 다음 화면의 "작업표에서 불러오기"에서 이 작업표가 미리 선택되므로, 사용할 열을 골라 값을 불러온 뒤 실행 전에 확인하세요.</p></aside>}
 
       <ol className="analysis-selection-rail" aria-label="분석 선택 단계">
         <li className="is-active"><span>1</span><strong>판단 목적</strong></li><li className={goal === "stability" ? "is-active" : ""}><span>2</span><strong>데이터 유형</strong></li><li className={goal === "stability" ? "is-active" : ""}><span>3</span><strong>수집 구조</strong></li><li className="is-active"><span>4</span><strong>추천·실행</strong></li>
@@ -205,7 +205,7 @@ export function AnalysisSelectionPage() {
           <div><h3><CheckCircle2 aria-hidden="true" /> 필요한 입력</h3><ul>{recommendation.requiredInputs.map((item) => <li key={item}>{item}</li>)}</ul></div>
           <div><h3><ShieldCheck aria-hidden="true" /> 분석 전 확인</h3><ul>{recommendation.checks.map((item) => <li key={item}>{item}</li>)}</ul></div>
         </div>
-        <Link className="primary-link" to={worksheetId ? `${recommendation.href}?worksheet=${encodeURIComponent(worksheetId)}${worksheetRevision ? `&revision=${encodeURIComponent(worksheetRevision)}` : ""}` : recommendation.href}>{recommendation.action} <ArrowRight aria-hidden="true" /></Link>
+        <Link className="primary-link" to={worksheetId ? `${recommendation.href}${recommendation.href.includes("?") ? "&" : "?"}worksheet=${encodeURIComponent(worksheetId)}${worksheetRevision ? `&revision=${encodeURIComponent(worksheetRevision)}` : ""}` : recommendation.href}>{recommendation.action} <ArrowRight aria-hidden="true" /></Link>
       </section>
     </div>
   );

@@ -54,6 +54,9 @@ const DmaicImplementationPlanWorkspacePage = lazyNamed(() => import("./pages/Dma
 const LearningResourcesPreviewPage = lazyNamed(() => import("./pages/LearningResourcesPreviewPage"), "LearningResourcesPreviewPage");
 const SpcWorkspacePage = lazyNamed(() => import("./pages/SpcWorkspacePage"), "SpcWorkspacePage");
 const SpcQualityToolPage = lazyNamed(() => import("./pages/SpcQualityToolPage"), "SpcQualityToolPage");
+const HistogramToolPage = lazyNamed(() => import("./pages/SpcAnalysisToolPages"), "HistogramToolPage");
+const StratificationToolPage = lazyNamed(() => import("./pages/SpcAnalysisToolPages"), "StratificationToolPage");
+const ScatterToolPage = lazyNamed(() => import("./pages/SpcAnalysisToolPages"), "ScatterToolPage");
 const CheckSheetWorkspacePage = lazyNamed(() => import("./pages/CheckSheetWorkspacePage"), "CheckSheetWorkspacePage");
 const ParetoWorkspacePage = lazyNamed(() => import("./pages/ParetoWorkspacePage"), "ParetoWorkspacePage");
 const FishboneWorkspacePage = lazyNamed(() => import("./pages/FishboneWorkspacePage"), "FishboneWorkspacePage");
@@ -143,6 +146,9 @@ function WorkspaceRoutes() {
         <Route path="/spc/tools/check-sheet" element={<CheckSheetWorkspacePage />} />
         <Route path="/spc/tools/pareto-chart" element={<ParetoWorkspacePage />} />
         <Route path="/spc/tools/fishbone" element={<FishboneWorkspacePage />} />
+        <Route path="/spc/tools/histogram" element={<HistogramToolPage />} />
+        <Route path="/spc/tools/stratification" element={<StratificationToolPage />} />
+        <Route path="/spc/tools/scatter-diagram" element={<ScatterToolPage />} />
         <Route path="/spc/tools/:toolId" element={<SpcQualityToolPage />} />
         <Route path="/runs/:runId" element={<ResultPage />} />
         <Route path="/data" element={<DataPage />} />

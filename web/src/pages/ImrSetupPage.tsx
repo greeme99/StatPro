@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createImrRun } from "../api";
 import { Button } from "../components/Button";
+import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoImrValues, lines } from "../demoData";
 
 function defaultRunId() {
@@ -58,6 +59,7 @@ export function ImrSetupPage() {
         </section>
         <section className="form-panel">
           <header><span className="step-index">02</span><div><h2>관측값</h2><p>측정한 순서 그대로 입력하세요. 결측값은 0으로 입력하지 않습니다.</p></div></header>
+          <WorksheetColumnPicker slots={[{ key: "value", label: "측정값 열", numeric: true }]} onApply={(picked) => { const loaded = numericValues(picked.value); setValues(lines(loaded)); return `${picked.value?.name} 열에서 ${loaded.length}개 값을 불러왔습니다.`; }} />
           <label className="field"><span>측정값 *</span><textarea ref={valuesRef} rows={9} value={values} onChange={(event) => setValues(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? "values-error" : "values-hint"} /><small id={error ? "values-error" : "values-hint"}>{parsed.filter(Number.isFinite).length}개 값 인식됨</small></label>
         </section>
         <section className="form-panel">

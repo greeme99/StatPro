@@ -6,5 +6,5 @@ configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(() => {
   cleanup();
-  sessionStorage.removeItem("statpro-copilot-messages");
+  globalThis.sessionStorage?.removeItem("statpro-copilot-messages");
 });
