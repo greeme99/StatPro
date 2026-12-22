@@ -26,7 +26,7 @@ export function DoeWorkspacePage() {
   return <div className="page doe-workspace" data-density="comfortable">
     <nav className="breadcrumb" aria-label="현재 위치">홈 <span aria-hidden="true">/</span> 실험계획법(DOE)</nav>
     <section className="page-heading">
-      <div><span className="eyebrow">DOE WORKSPACE</span><h1>실험계획법(DOE) 작업공간</h1><p>실험 목적부터 실행표, 분석, 최적화와 보고서까지 하나의 흐름으로 관리합니다.</p></div>
+      <div><span className="eyebrow">실험계획법(DOE) 작업공간</span><h1>실험계획법(DOE) 작업공간</h1><p>실험 목적부터 실행표, 분석, 최적화와 보고서까지 하나의 흐름으로 관리합니다.</p></div>
       <Link to="/analyses/doe/full-factorial"><Button variant="primary" icon={<FlaskConical />}>새 실험 설계</Button></Link>
     </section>
     <section className="doe-overview panel" aria-labelledby="doe-progress-title">

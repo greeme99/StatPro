@@ -60,11 +60,11 @@ export function XbarRSetupPage() {
 
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/spc/control-charts"><ArrowLeft aria-hidden="true" /> 관리도 작업공간</Link>
-    <section className="page-heading"><div><span className="eyebrow">SPC / VARIABLES CHART</span><h1>Xbar-R 관리도</h1><p>소집단의 평균과 범위를 함께 감시합니다. 부분군 크기 2–10에 적합합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">통계적 공정관리(SPC) · 계량형 관리도</span><h1>Xbar-R 관리도</h1><p>소집단의 평균과 범위를 함께 감시합니다. 부분군 크기 2–10에 적합합니다.</p></div></section>
     {showNelsonDraft && <section className="copilot-setting-draft" aria-labelledby="copilot-draft-title">
       <div className="copilot-setting-draft-icon"><Sparkles aria-hidden="true" /></div>
       <div className="copilot-setting-draft-copy">
-        <span className="eyebrow">AI COPILOT / REVIEW REQUIRED</span>
+        <span className="eyebrow">AI 도우미 · 검토 필요</span>
         <h2 id="copilot-draft-title">Copilot 설정 초안</h2>
         <p><strong>제안값:</strong> Nelson 규칙 · Xbar 1–8, R 1–4</p>
         <p>3σ 이탈 외에 연속·추세·교대 패턴을 검토합니다. 경보 수가 늘 수 있으므로 Phase 1 탐색 목적과 조사 절차를 확인하세요.</p>
@@ -78,7 +78,7 @@ export function XbarRSetupPage() {
     {draftStatus && <div className="copilot-draft-status" role="status"><Check aria-hidden="true" /><span>{draftStatus}</span></div>}
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
-      <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 식별자</h2><p>불변 Analysis Run ID를 지정합니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>
+      <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 식별자</h2><p>변경되지 않는 분석 실행 기록 ID를 지정합니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>
       <section className="form-panel"><header><span className="step-index">02</span><div><h2>합리적 부분군</h2><p>한 줄이 한 부분군입니다. 모든 부분군은 같은 크기여야 하며, 크기는 2–10입니다.</p></div></header><label className="field"><span>부분군 측정값</span><textarea rows={10} value={subgroupsText} onChange={(event) => setSubgroupsText(event.target.value)} required /></label></section>
       <section className="form-panel"><header><span className="step-index">03</span><div><h2>특별원인 규칙</h2><p>Basic은 3σ 한계만, Nelson은 Xbar 1–8과 R 1–4를 평가합니다.</p></div></header><label className="field"><span>규칙 세트</span><select value={rules} onChange={(event) => setRules(event.target.value as "basic" | "nelson")}><option value="basic">Basic · 3σ</option><option value="nelson">Nelson</option></select></label></section>
       <aside className="method-note"><strong>해석 순서</strong><p>R 관리도의 부분군 내 변동이 안정적인지 먼저 확인한 뒤 Xbar 관리도의 공정 중심을 해석하세요. 신호는 원인 확정이 아니라 조사 후보입니다.</p></aside>

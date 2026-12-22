@@ -97,7 +97,7 @@ export function CapabilitySetupPage() {
 
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/spc"><ArrowLeft aria-hidden="true" /> 통계적 공정관리(SPC)</Link>
-    <section className="page-heading"><div><span className="eyebrow">SPC / CAPABILITY</span><h1>공정능력 분석 설정</h1><p>안정성이 확인된 공정의 측정값과 공학 규격을 비교해 능력 지수와 관측 불량을 검토합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">통계적 공정관리(SPC) · 공정능력</span><h1>공정능력 분석 설정</h1><p>안정성이 확인된 공정의 측정값과 공학 규격을 비교해 능력 지수와 관측 불량을 검토합니다.</p></div></section>
     {worksheetId && <aside className="method-note workflow-source-context" aria-label="선택한 작업표 맥락"><strong>선택한 작업표</strong><p><code>{worksheetId}</code>{worksheetRevision ? ` · 요청 revision ${worksheetRevision}` : ""}에서 숫자 열을 선택합니다. 실행 시 서버가 선택한 revision·열을 다시 확인하고, 결과 입력 digest에 출처를 함께 고정합니다.</p></aside>}
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <aside className="analysis-readiness" aria-live="polite" aria-label="공정능력 분석 실행 준비 상태"><div><span className="eyebrow">실행 준비도</span><h2>분석 전 확인</h2></div><ul><li className={runIdReady ? "is-ready" : "is-pending"}><strong>실행 식별자</strong><span>{runIdReady ? "준비됨" : "Run ID 형식을 확인하세요"}</span></li><li className={measurementsReady ? "is-ready" : "is-pending"}><strong>측정값</strong><span>{measurementsReady ? `${measurements.length}개 값 준비됨` : "유한한 값 2개 이상이 필요합니다"}</span></li><li className={specificationsReady ? "is-ready" : "is-pending"}><strong>공학 규격</strong><span>{specificationsReady ? "입력 확인됨" : "LSL 또는 USL을 확인하세요"}</span></li></ul></aside>

@@ -364,8 +364,8 @@ export function FmeaStudyPage() {
     <div className="page fmea-page" data-density="compact">
       <Link className="back-link" to="/fmea"><ArrowLeft aria-hidden="true" /> FMEA 목록</Link>
       <section className="result-header">
-        <div><span className="eyebrow">{study.study_type === "process" ? "PROCESS FMEA" : "DESIGN FMEA"}</span><h1>{study.name}</h1><p>{study.study_id} · {study.standard_version} · revision {study.revision}</p></div>
-        <div className="result-actions"><span className={`status-badge status-${study.status}`}>{statusLabels[study.status]}</span>{study.status === "draft" && <><Button onClick={() => setShowForm((value) => !value)} icon={<FilePlus2 />}>{showForm ? "입력 닫기" : "고장 모드 추가"}</Button><Button onClick={() => setShowActionForm((value) => !value)} disabled={study.items.length === 0} icon={<Wrench />}>{showActionForm ? "조치 입력 닫기" : "권고조치 추가"}</Button><Button variant="primary" disabled={study.items.length === 0} loading={busy} onClick={handleSubmitReview} icon={<ClipboardCheck />}>검토 요청</Button></>}{study.status === "in_review" && <Button onClick={() => setShowApprovalForm((value) => !value)} icon={<CheckCircle2 />}>{showApprovalForm ? "승인 닫기" : "승인 서명"}</Button>}</div>
+        <div><span className="eyebrow">{study.study_type === "process" ? "공정 FMEA(PFMEA)" : "설계 FMEA(DFMEA)"}</span><h1>{study.name}</h1><p>{study.study_id} · {study.standard_version} · revision {study.revision}</p></div>
+        <div className="result-actions"><span className={`status-badge status-${study.status}`}>{statusLabels[study.status]}</span>{study.status === "draft" && <><Button onClick={() => setShowForm((value) => !value)} icon={<FilePlus2 />}>{showForm ? "입력 닫기" : "고장 모드 추가"}</Button><Button onClick={() => setShowActionForm((value) => !value)} disabled={study.items.length === 0} icon={<Wrench />}>{showActionForm ? "조치 입력 닫기" : "권고조치 추가"}</Button><Button variant="primary" disabled={study.items.length === 0} loading={busy} onClick={handleSubmitReview} icon={<ClipboardCheck />} aria-describedby={study.items.length === 0 ? "review-requirement" : undefined}>검토 요청</Button>{study.items.length === 0 && <small id="review-requirement" className="action-hint">고장 모드를 1건 이상 추가하면 검토를 요청할 수 있습니다.</small>}</>}{study.status === "in_review" && <Button onClick={() => setShowApprovalForm((value) => !value)} icon={<CheckCircle2 />}>{showApprovalForm ? "승인 닫기" : "승인 서명"}</Button>}</div>
       </section>
       {handoffRunId && <section className="spc-evidence-note" aria-label="전달받은 SPC 실행 증거"><Link2 aria-hidden="true" /><div><strong>SPC 실행 증거가 연결 대기 중입니다</strong><p><strong>{handoffRunId}</strong>{handoffDigest ? <> · 입력 다이제스트 <span className="digest">{handoffDigest}</span></> : null}. 공정흐름과 Control Plan 항목을 준비한 뒤 <strong>SPC/MSA 결과 연결</strong>에서 저장하면 서버가 실행 결과를 재검증합니다.</p></div></section>}
       {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><p>{error}</p></div>}
@@ -378,7 +378,7 @@ export function FmeaStudyPage() {
       </form>}
 
       <section className="panel" aria-labelledby="fmea-report-title">
-        <header className="panel-heading"><div><span className="eyebrow">STUDY REPORT</span><h2 id="fmea-report-title">FMEA 검토 보고서</h2></div><div className="result-actions"><a className="button button-secondary" href={fmeaStudyArtifactUrl(studyId, "html")} download>HTML 보고서</a><ReportPdfDownload href={fmeaStudyArtifactUrl(studyId, "pdf")} filename={`${studyId}-fmea-report.pdf`} onError={setReportDownloadError}>PDF 보고서</ReportPdfDownload><a className="button button-secondary" href={fmeaStudyArtifactUrl(studyId, "xlsx")} download>Excel 보고서</a><Button type="button" loading={reportBusy} onClick={handleLoadReport}>현재 revision 보기</Button></div></header>
+        <header className="panel-heading"><div><span className="eyebrow">Study 보고서</span><h2 id="fmea-report-title">FMEA 검토 보고서</h2></div><div className="result-actions"><a className="button button-secondary" href={fmeaStudyArtifactUrl(studyId, "html")} download>HTML 보고서</a><ReportPdfDownload href={fmeaStudyArtifactUrl(studyId, "pdf")} filename={`${studyId}-fmea-report.pdf`} onError={setReportDownloadError}>PDF 보고서</ReportPdfDownload><a className="button button-secondary" href={fmeaStudyArtifactUrl(studyId, "xlsx")} download>Excel 보고서</a><Button type="button" loading={reportBusy} onClick={handleLoadReport}>현재 revision 보기</Button></div></header>
         {reportDownloadError && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><p>{reportDownloadError}</p></div>}
         {reportError && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><p>{reportError}</p></div>}
         {reportBusy && <p role="status">보고서를 불러오는 중입니다.</p>}
@@ -396,14 +396,14 @@ export function FmeaStudyPage() {
       </section>
 
       {study.seven_step_progress && <section className="panel seven-step-panel" aria-labelledby="seven-step-title">
-        <header className="panel-heading"><div><span className="eyebrow">AIAG/VDA WORKFLOW</span><h2 id="seven-step-title">FMEA 7단계 진행</h2></div><span>실제 Study 증거에서 자동 산정</span></header>
+        <header className="panel-heading"><div><span className="eyebrow">AIAG/VDA 절차</span><h2 id="seven-step-title">FMEA 7단계 진행</h2></div><span>실제 Study 증거에서 자동 산정</span></header>
         <ol className="seven-step-list">{study.seven_step_progress.map((step) => <li key={step.step_id} className={`step-${step.status}`}>
           <span className="step-number">{step.step_number}</span><div><strong>{stepTitles[step.step_id] ?? step.title}</strong><span>{stepStatusLabels[step.status]} · 증거 {step.evidence_count}건</span>{step.gaps.length > 0 && <small>남은 항목: {step.gaps.map((gap) => stepGapLabels[gap] ?? gap).join(", ")}</small>}</div>
         </li>)}</ol>
       </section>}
 
       {study.study_type === "process" && <section className="panel traceability-panel" aria-labelledby="traceability-title">
-        <header className="panel-heading"><div><span className="eyebrow">PROCESS LINKAGE</span><h2 id="traceability-title">공정흐름–PFMEA–Control Plan 추적</h2></div><GitBranch aria-hidden="true" /></header>
+        <header className="panel-heading"><div><span className="eyebrow">공정 연결</span><h2 id="traceability-title">공정흐름–PFMEA–Control Plan 추적</h2></div><GitBranch aria-hidden="true" /></header>
         {study.status === "draft" && <div className="traceability-actions" aria-label="추적 항목 추가">
           <Button type="button" onClick={() => setTraceEditor(traceEditor === "step" ? null : "step")}>공정 단계</Button>
           <Button type="button" onClick={() => setTraceEditor(traceEditor === "characteristic" ? null : "characteristic")} disabled={processSteps.length === 0}>공정 특성</Button>
@@ -457,7 +457,7 @@ export function FmeaStudyPage() {
       </section>}
 
       <section className="panel ap-policy-panel" aria-labelledby="ap-policy-title">
-        <header className="panel-heading"><div><span className="eyebrow">AUTHORIZED POLICY</span><h2 id="ap-policy-title">Action Priority 정책</h2></div><ShieldAlert aria-hidden="true" /></header>
+        <header className="panel-heading"><div><span className="eyebrow">승인된 정책</span><h2 id="ap-policy-title">Action Priority 정책</h2></div><ShieldAlert aria-hidden="true" /></header>
         <div className="ap-policy-grid">
           <article className="policy-status-card">
             <h3>Study 연결 상태</h3>
@@ -480,7 +480,7 @@ export function FmeaStudyPage() {
       </section>
 
       {showForm && <form className="panel failure-form" onSubmit={handleAddFailure}>
-        <header className="panel-heading"><div><span className="eyebrow">FAILURE ANALYSIS</span><h2>고장 모드 추가</h2></div><span>저장 시 새 revision 생성</span></header>
+        <header className="panel-heading"><div><span className="eyebrow">고장 분석</span><h2>고장 모드 추가</h2></div><span>저장 시 새 revision 생성</span></header>
         <div className="failure-fields">
           <label className="field">항목 ID<input ref={itemIdRef} name="item_id" required defaultValue={`FA-${String(study.items.length + 1).padStart(3, "0")}`} /></label>
           <label className="field">구조 요소<input name="structure_element" required /></label>
@@ -502,7 +502,7 @@ export function FmeaStudyPage() {
       </form>}
 
       {showActionForm && <form className="panel failure-form" onSubmit={handleAddAction}>
-        <header className="panel-heading"><div><span className="eyebrow">RECOMMENDED ACTION</span><h2>권고조치 추가</h2></div><span>저장 시 새 revision 생성</span></header>
+        <header className="panel-heading"><div><span className="eyebrow">권고 조치</span><h2>권고조치 추가</h2></div><span>저장 시 새 revision 생성</span></header>
         <div className="failure-fields">
           <label className="field">조치 ID<input name="action_id" required defaultValue={`ACT-${String(study.actions.length + 1).padStart(3, "0")}`} /></label>
           <label className="field">고장 분석<select name="item_id" required defaultValue={selectedId ?? study.items[0]?.item_id}>{study.items.map((item) => <option key={item.item_id} value={item.item_id}>{item.item_id} · {item.failure_mode}</option>)}</select></label>
@@ -515,10 +515,10 @@ export function FmeaStudyPage() {
       </form>}
 
       <section className="fmea-workbench">
-        <aside className="panel structure-panel"><header className="panel-heading"><div><span className="eyebrow">STRUCTURE</span><h2>구조 요소</h2></div></header>{study.items.length === 0 ? <div className="state-message"><ShieldAlert aria-hidden="true" /><h3>분석 항목이 없습니다</h3><p>첫 고장 모드를 추가하세요.</p></div> : <ul className="structure-list">{study.items.map((item) => <li key={item.item_id}><button type="button" className={item.item_id === selectedId ? "is-selected" : ""} onClick={() => setSelectedId(item.item_id)}><strong>{item.structure_element}</strong><span>{item.failure_mode}</span></button></li>)}</ul>}</aside>
-        <article className="panel risk-panel"><header className="panel-heading"><div><span className="eyebrow">RISK TABLE</span><h2>고장 분석</h2></div><span>{study.items.length}개 항목</span></header><div className="table-scroll"><table><thead><tr><th>항목</th><th>고장 모드</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>AP</th></tr></thead><tbody>{study.items.map((item) => <RiskRow key={item.item_id} item={item} selected={item.item_id === selectedId} onSelect={() => setSelectedId(item.item_id)} />)}</tbody></table></div>{selected && <section className="failure-detail" aria-live="polite"><h3>{selected.failure_mode}</h3><dl><div><dt>영향</dt><dd>{selected.effect}</dd></div><div><dt>원인</dt><dd>{selected.cause}</dd></div><div><dt>예방 관리</dt><dd>{selected.prevention_control}</dd></div><div><dt>검출 관리</dt><dd>{selected.detection_control}</dd></div></dl></section>}</article>
+        <aside className="panel structure-panel"><header className="panel-heading"><div><span className="eyebrow">구조</span><h2>구조 요소</h2></div></header>{study.items.length === 0 ? <div className="state-message"><ShieldAlert aria-hidden="true" /><h3>분석 항목이 없습니다</h3><p>첫 고장 모드를 추가하세요.</p></div> : <ul className="structure-list">{study.items.map((item) => <li key={item.item_id}><button type="button" className={item.item_id === selectedId ? "is-selected" : ""} onClick={() => setSelectedId(item.item_id)}><strong>{item.structure_element}</strong><span>{item.failure_mode}</span></button></li>)}</ul>}</aside>
+        <article className="panel risk-panel"><header className="panel-heading"><div><span className="eyebrow">위험 표</span><h2>고장 분석</h2></div><span>{study.items.length}개 항목</span></header><div className="table-scroll"><table><thead><tr><th>항목</th><th>고장 모드</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>AP</th></tr></thead><tbody>{study.items.map((item) => <RiskRow key={item.item_id} item={item} selected={item.item_id === selectedId} onSelect={() => setSelectedId(item.item_id)} />)}</tbody></table></div>{selected && <section className="failure-detail" aria-live="polite"><h3>{selected.failure_mode}</h3><dl><div><dt>영향</dt><dd>{selected.effect}</dd></div><div><dt>원인</dt><dd>{selected.cause}</dd></div><div><dt>예방 관리</dt><dd>{selected.prevention_control}</dd></div><div><dt>검출 관리</dt><dd>{selected.detection_control}</dd></div></dl></section>}</article>
       </section>
-      <section className="panel action-panel"><header className="panel-heading"><div><span className="eyebrow">ACTION TRACKING</span><h2>권고조치</h2></div><span>{study.actions.length}개</span></header>
+      <section className="panel action-panel"><header className="panel-heading"><div><span className="eyebrow">조치 추적</span><h2>권고조치</h2></div><span>{study.actions.length}개</span></header>
         {study.actions.length === 0 ? <div className="state-message"><Wrench aria-hidden="true" /><h3>등록된 권고조치가 없습니다</h3><p>위험 저감을 위한 조치와 담당자를 기록하세요.</p></div> : <div className="action-list">{study.actions.map((action) => <ActionCard
           key={action.action_id}
           action={action}

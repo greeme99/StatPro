@@ -48,7 +48,7 @@ export function ImrSetupPage() {
     <div className="page form-page" data-density="comfortable">
       <Link className="back-link" to="/spc/control-charts"><ArrowLeft aria-hidden="true" /> 관리도 작업공간</Link>
       <section className="page-heading">
-        <div><span className="eyebrow">SPC / INDIVIDUALS</span><h1>I-MR 분석 설정</h1><p>시간 순서가 유지된 개별 관측값으로 공정 중심과 단기 변동을 확인합니다.</p></div>
+        <div><span className="eyebrow">통계적 공정관리(SPC) · 개별값</span><h1>I-MR 분석 설정</h1><p>시간 순서가 유지된 개별 관측값으로 공정 중심과 단기 변동을 확인합니다.</p></div>
       </section>
       {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>{errorKind === "input" ? "입력을 확인하세요" : "분석 서버 응답을 확인하세요"}</strong><p>{error}</p></div></div>}
       <form className="analysis-form" onSubmit={submit}>

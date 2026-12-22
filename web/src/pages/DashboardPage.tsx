@@ -53,7 +53,7 @@ export function DashboardPage() {
     <div className="page" data-density="comfortable">
       <section className="page-heading">
         <div>
-          <span className="eyebrow">QUALITY WORKBENCH</span>
+          <span className="eyebrow">품질 작업대</span>
           <h1>공정 판단을 한 화면에서</h1>
           <p>분석 실행부터 관리한계, 경고, 계산 근거까지 같은 기록으로 확인합니다.</p>
         </div>
@@ -61,7 +61,7 @@ export function DashboardPage() {
       </section>
 
       <section className="metric-grid" aria-label="분석 현황">
-        <article className="metric-card"><Server aria-hidden="true" /><span>저장된 실행</span><strong>{runs.length}</strong><small>불변 Analysis Run</small></article>
+        <article className="metric-card"><Server aria-hidden="true" /><span>저장된 실행</span><strong>{runs.length}</strong><small>변경되지 않는 분석 실행 기록</small></article>
         <article className="metric-card"><Gauge aria-hidden="true" /><span>최근 분석</span><strong className="metric-text">{latest ? labels[latest.result.analysis_type] ?? latest.result.analysis_type : "없음"}</strong><small>{latest?.result.engine_version ?? "엔진 0.6.0"}</small></article>
         <article className="metric-card"><AlertTriangle aria-hidden="true" /><span>검토할 경고</span><strong>{warningCount}</strong><small>가정과 제한 포함</small></article>
         <article className="metric-card"><CheckCircle2 aria-hidden="true" /><span>API 상태</span><strong className={state === "error" ? "status-metric is-error" : "status-metric"}>{state === "ready" ? "정상" : state === "error" ? "연결 오류" : "확인 중"}</strong><small>Loopback 연결</small></article>
@@ -70,7 +70,7 @@ export function DashboardPage() {
       <section className="dashboard-grid">
         <article className="panel process-panel">
           <header className="panel-heading">
-            <div><span className="eyebrow">PROCESS RAIL</span><h2>최근 공정 판독</h2></div>
+            <div><span className="eyebrow">공정 추이</span><h2>최근 공정 판독</h2></div>
             {latest && <Link className="text-link" to={`/runs/${latest.run_id}`}>결과 열기 <ArrowRight aria-hidden="true" /></Link>}
           </header>
           {state === "loading" && <div className="skeleton chart-skeleton" aria-label="최근 분석 불러오는 중" />}
@@ -80,7 +80,7 @@ export function DashboardPage() {
         </article>
 
         <article className="panel recent-panel">
-          <header className="panel-heading"><div><span className="eyebrow">RUN LOG</span><h2>최근 실행</h2></div></header>
+          <header className="panel-heading"><div><span className="eyebrow">실행 기록</span><h2>최근 실행</h2></div></header>
           {state === "ready" && runs.length === 0 ? (
             <div className="state-message"><Server aria-hidden="true" /><h3>저장된 실행이 없습니다</h3><p>새 분석을 실행하면 재현 가능한 기록이 쌓입니다.</p></div>
           ) : (

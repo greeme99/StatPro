@@ -4,4 +4,7 @@ import { afterEach } from "vitest";
 
 configure({ asyncUtilTimeout: 5_000 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  sessionStorage.removeItem("statpro-copilot-messages");
+});

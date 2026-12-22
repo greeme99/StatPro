@@ -31,6 +31,11 @@ describe("StatPro UI", () => {
     expect(await screen.findByRole("heading", { name: /통계 분석과\s*6 Sigma 실행을\s*한 화면에서\./ })).toBeInTheDocument();
   });
 
+  it("sends a signed-in visitor from the landing page to the analysis home", async () => {
+    render(<MemoryRouter initialEntries={["/"]}><App /></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "공정 문제에서 검증된 조치까지" })).toBeInTheDocument();
+  });
+
   it("redirects an unauthenticated internal route to the landing page", async () => {
     sessionStorage.clear();
     render(<MemoryRouter initialEntries={["/home"]}><App /></MemoryRouter>);
@@ -39,6 +44,7 @@ describe("StatPro UI", () => {
 
   it("alternates landing variants for each root entry in the same browser", () => {
     localStorage.clear();
+    sessionStorage.clear();
     const first = render(<MemoryRouter initialEntries={["/"]}><App /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /현장 데이터가\s*개선 실행이 되는\s*순간\./ })).toBeInTheDocument();
     first.unmount();
@@ -2509,6 +2515,24 @@ describe("StatPro UI", () => {
     expect(body).toMatchObject({ expected_storage_version: 1, column_name: "part", new_column_name: "component" });
   });
 
+  it("keeps a non-numeric cell edit inside the editor with a Korean message", async () => {
+    const worksheet = { worksheet_id: "ws-cell", name: "Cell Edit", base_dataset_digest: "d".repeat(64), digest: "e".repeat(64), revision: 1, parent_digest: null, row_count: 1, columns: [{ name: "value", data_type: "numeric", nullable: true, missing_count: 0, values: [10.5] }], transformations: [] };
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).endsWith("/health")) return new Response(JSON.stringify({ ok: true, engine_version: "0.6.0", local_only: true }), { status: 200 });
+      return new Response(JSON.stringify({ worksheet_id: "ws-cell", storage_version: 1, etag: "a".repeat(64), worksheet, dataset: null }), { status: 200 });
+    });
+    render(<MemoryRouter initialEntries={["/data/ws-cell"]}><App /></MemoryRouter>);
+    await screen.findByRole("heading", { name: "Cell Edit" });
+    await userEvent.click(screen.getByRole("button", { name: /10\.5/ }));
+    const dialog = screen.getByRole("dialog");
+    const input = within(dialog).getByRole("textbox", { name: /새 값/ });
+    await userEvent.clear(input);
+    await userEvent.type(input, "abc");
+    await userEvent.click(within(dialog).getByRole("button", { name: "새 revision으로 저장" }));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("숫자 열에는 숫자만 입력할 수 있습니다");
+    expect(fetchMock.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === "PATCH" || (init as RequestInit | undefined)?.method === "POST")).toBe(false);
+  });
+
   it("creates a traced left worksheet revision through the inner join form", async () => {
     const columns = [
       { name: "part", data_type: "text", nullable: false, missing_count: 0, values: ["A"] },
@@ -2522,17 +2546,20 @@ describe("StatPro UI", () => {
       columns: [...columns, { name: "operator", data_type: "text", nullable: false, missing_count: 0, values: ["Kim"] }],
       transformations: [{ operation: "inner_join_rows", right_worksheet_id: "ws-right", right_worksheet_digest: "f".repeat(64), left_column: "part", right_column: "part", joined_row_count: 1 }],
     };
+    const rightWorksheet = { ...worksheet, worksheet_id: "ws-right", name: "Operators", columns: [{ name: "part", data_type: "text", nullable: false, missing_count: 0, values: ["A"] }, { name: "operator", data_type: "text", nullable: false, missing_count: 0, values: ["Kim"] }] };
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.endsWith("/health")) return new Response(JSON.stringify({ ok: true, engine_version: "0.6.0", local_only: true }), { status: 200 });
       if (url.endsWith("/inner-join") && init?.method === "POST") return new Response(JSON.stringify({ worksheet_id: "ws-left", storage_version: 2, etag: "b".repeat(64), worksheet: joinedWorksheet, dataset: null }), { status: 200 });
+      if (url.includes("/v1/worksheets?")) return new Response(JSON.stringify({ items: [{ worksheet_id: "ws-left", storage_version: 1, etag: "a".repeat(64), worksheet, dataset: null }, { worksheet_id: "ws-right", storage_version: 1, etag: "c".repeat(64), worksheet: rightWorksheet, dataset: null }], next_after: null }), { status: 200 });
       return new Response(JSON.stringify({ worksheet_id: "ws-left", storage_version: 1, etag: "a".repeat(64), worksheet, dataset: null }), { status: 200 });
     });
 
     render(<MemoryRouter initialEntries={["/data/ws-left"]}><App /></MemoryRouter>);
     await screen.findByRole("heading", { name: "Measurements" });
-    await userEvent.type(screen.getByRole("textbox", { name: /^오른쪽 작업표 ID/ }), "ws-right");
-    await userEvent.type(screen.getByRole("textbox", { name: /^오른쪽 키 열/ }), "part");
+    expect(await screen.findByRole("option", { name: "Operators · 1행" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Measurements · 1행" })).not.toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: /^오른쪽 키 열/ }), "part");
     await userEvent.click(screen.getByRole("button", { name: "내부 조인 revision 저장" }));
 
     expect(await screen.findByText("새 revision 2이 저장되었습니다.")).toBeInTheDocument();

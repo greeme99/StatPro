@@ -17,7 +17,7 @@ export function ControlChartWorkspacePage() {
   return (
     <div className="page control-chart-workspace" data-density="comfortable">
       <nav className="breadcrumb" aria-label="경로"><Link to="/home">홈 (Home)</Link><Link to="/spc">통계적 공정관리 (SPC)</Link><span>관리도 (Control Chart)</span></nav>
-      <section className="page-heading"><div><span className="eyebrow">SPC / CONTROL CHARTS</span><h1>관리도(Control Chart) 작업공간</h1><p>데이터 유형과 표본 구조를 먼저 구분한 뒤 목적에 맞는 관리도를 선택합니다.</p></div></section>
+      <section className="page-heading"><div><span className="eyebrow">통계적 공정관리(SPC) · 관리도</span><h1>관리도(Control Chart) 작업공간</h1><p>데이터 유형과 표본 구조를 먼저 구분한 뒤 목적에 맞는 관리도를 선택합니다.</p></div></section>
       <section className="control-type-section" aria-labelledby="chart-type-title">
         <header><span className="step-index">01</span><div><h2 id="chart-type-title">데이터 분류 선택</h2><p>연속 측정값은 계량형, 세어서 얻는 부적합·결점 데이터는 계수형입니다.</p></div></header>
         <div className="control-type-selector" role="tablist" aria-label="관리도 데이터 분류">

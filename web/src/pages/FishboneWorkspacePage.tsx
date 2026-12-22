@@ -60,7 +60,7 @@ export function FishboneWorkspacePage() {
 
   return <div className="page fishbone-workspace" data-density="comfortable">
     <Link className="back-link" to="/spc"><ArrowLeft aria-hidden="true" /> SPC 작업공간</Link>
-    <section className="spc-tool-hero"><span className="preview-icon"><Fish aria-hidden="true" /></span><div><span className="eyebrow">STRUCTURE · VERIFY · TRACE</span><h1>특성요인도(Fishbone Diagram) 작업공간</h1><p>팀의 원인 가설을 6M 범주로 구조화하고, 검증할 후보와 근거 참조를 개정 이력과 함께 보존합니다.</p></div></section>
+    <section className="spc-tool-hero"><span className="preview-icon"><Fish aria-hidden="true" /></span><div><span className="eyebrow">구조 · 검증 · 추적</span><h1>특성요인도(Fishbone Diagram) 작업공간</h1><p>팀의 원인 가설을 6M 범주로 구조화하고, 검증할 후보와 근거 참조를 개정 이력과 함께 보존합니다.</p></div></section>
     <ol className="spc-process-rail" aria-label="특성요인도 업무 단계">
       <li><span>1</span><div><strong>문제 정의</strong><p>현상과 공정 경계를 명확히 합니다.</p></div></li>
       <li><span>2</span><div><strong>범주 전개</strong><p>6M 기준으로 원인을 발산합니다.</p></div></li>

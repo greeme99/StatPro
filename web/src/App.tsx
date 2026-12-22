@@ -180,5 +180,5 @@ function WorkspaceRoutes() {
 }
 
 export default function App() {
-  return <Routes><Route path="/" element={<LandingPage />} /><Route path="*" element={<WorkspaceRoutes />} /></Routes>;
+  return <Routes><Route path="/" element={isAuthenticated() ? <Navigate to="/home" replace /> : <LandingPage />} /><Route path="*" element={<WorkspaceRoutes />} /></Routes>;
 }

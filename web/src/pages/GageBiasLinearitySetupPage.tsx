@@ -49,7 +49,7 @@ export function GageBiasLinearitySetupPage() {
 
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/home/dmaic/measure"><ArrowLeft aria-hidden="true" /> DMAIC 측정(Measure)</Link>
-    <section className="page-heading"><div><span className="eyebrow">MSA / BIAS & LINEARITY</span><h1>Gage 편의·선형성 분석 설정</h1><p>추적 가능한 기준값 범위에서 측정기가 얼마나 높거나 낮게 읽는지와 그 편의의 변화 추세를 확인합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">측정시스템 분석(MSA) · 편향·선형성</span><h1>Gage 편의·선형성 분석 설정</h1><p>추적 가능한 기준값 범위에서 측정기가 얼마나 높거나 낮게 읽는지와 그 편의의 변화 추세를 확인합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>분석 실행 식별자</h2><p>Run ID로 교정 검토 결과를 FMEA·관리계획의 측정 근거와 연결합니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>

@@ -45,6 +45,8 @@ function WorkspaceNavigation() {
   </nav>;
 }
 
+const environmentLabel = import.meta.env.VITE_STATPRO_ENV_LABEL ?? (["localhost", "127.0.0.1"].includes(window.location.hostname) ? "LOCAL" : "DEMO");
+
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const resizeStart = useRef<{ x: number; width: number } | null>(null);
@@ -147,12 +149,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="brand-lockup" aria-label="StatPro 홈">
           <span className="brand-mark" aria-hidden="true"><Activity /></span>
           <span>StatPro</span>
-          <span className="environment-badge">LOCAL</span>
+          <span className="environment-badge" title={environmentLabel === "LOCAL" ? "이 컴퓨터에서 실행 중인 StatPro" : "체험용 배포본: 서버가 다시 시작되면 저장한 데이터가 초기화될 수 있습니다."}>{environmentLabel}</span>
         </div>
         <ProjectContextMenu />
         <div className="header-meta">
           <FavoriteMenu />
-          <span className={`connection-state${engine.state === "error" ? " is-error" : engine.state === "loading" ? " is-checking" : ""}`}><span aria-hidden="true">●</span> {engine.state === "ready" ? "엔진 연결됨" : engine.state === "error" ? "엔진 연결 오류" : "엔진 확인 중"}</span>
+          <span className={`connection-state${engine.state === "error" ? " is-error" : engine.state === "loading" ? " is-checking" : ""}`}><span aria-hidden="true">●</span> <span className="connection-state-label">{engine.state === "ready" ? "엔진 연결됨" : engine.state === "error" ? "엔진 연결 오류" : "엔진 확인 중"}</span></span>
           <button
             className="icon-button"
             type="button"

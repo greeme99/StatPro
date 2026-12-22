@@ -4,6 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import { createCopilotRule, getCopilotGuidance, getRun, listCopilotRules, listDmaicProjects, type CopilotRule } from "../api";
 import { guideCopilotQuestion, type CopilotAction } from "../copilotGuidance";
 
+const COPILOT_MESSAGES_KEY = "statpro-copilot-messages";
+
 type CopilotMessage = {
   id: number;
   role: "assistant" | "user";
@@ -105,7 +107,7 @@ const workspaceContext = (pathname: string) => {
 export function CopilotPanel() {
   const location = useLocation();
   const context = workspaceContext(location.pathname);
-  const [open, setOpen] = useState(() => localStorage.getItem("statpro-copilot-open") === "true");
+  const [open, setOpen] = useState(() => localStorage.getItem("statpro-copilot-open") === "true" && window.innerWidth >= 1024);
   const [question, setQuestion] = useState("");
   const [modelPreferenceSetting, setModelPreferenceSetting] = useState<ModelPreference>(() => {
     const saved = localStorage.getItem("statpro-copilot-model-preference");
@@ -126,7 +128,12 @@ export function CopilotPanel() {
   const [ruleProposal, setRuleProposal] = useState<RuleProposal | null>(null);
   const [proposalSaving, setProposalSaving] = useState(false);
   const [ruleProposalStatus, setRuleProposalStatus] = useState("");
-  const [messages, setMessages] = useState<CopilotMessage[]>([]);
+  const [messages, setMessages] = useState<CopilotMessage[]>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(COPILOT_MESSAGES_KEY) ?? "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch { return []; }
+  });
   const [workflowSession, setWorkflowSession] = useState<WorkflowSession | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -168,6 +175,11 @@ export function CopilotPanel() {
     });
     return true;
   };
+
+  useEffect(() => {
+    // Keep the conversation for this browser tab so a reload does not lose it.
+    sessionStorage.setItem(COPILOT_MESSAGES_KEY, JSON.stringify(messages.slice(-50)));
+  }, [messages]);
 
   useEffect(() => {
     localStorage.setItem("statpro-copilot-open", String(open));

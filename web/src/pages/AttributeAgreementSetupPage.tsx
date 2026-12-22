@@ -49,7 +49,7 @@ export function AttributeAgreementSetupPage() {
 
   return <div className="page form-page" data-density="comfortable">
     <Link className="back-link" to="/home/dmaic/measure"><ArrowLeft aria-hidden="true" /> DMAIC 측정(Measure)</Link>
-    <section className="page-heading"><div><span className="eyebrow">MSA / ATTRIBUTE AGREEMENT</span><h1>Attribute Agreement 분석 설정</h1><p>AOI·ICT·FCT 같은 명목형 검사에서 반복 판정, 표준 대비 정확도, 검사자 간 일치도를 확인합니다.</p></div></section>
+    <section className="page-heading"><div><span className="eyebrow">측정시스템 분석(MSA) · 계수형 일치도</span><h1>Attribute Agreement 분석 설정</h1><p>AOI·ICT·FCT 같은 명목형 검사에서 반복 판정, 표준 대비 정확도, 검사자 간 일치도를 확인합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>분석 실행 식별자</h2><p>실행 결과는 불변 Run ID로 저장되어 FMEA·관리계획의 검사 근거로 연결할 수 있습니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>
