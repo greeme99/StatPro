@@ -1,0 +1,24 @@
+# Render Blueprint for the StatPro API.
+# Nothing here applies by itself: the live service keeps its dashboard settings until
+# someone syncs this Blueprint or copies these values into the dashboard.
+services:
+  - type: web
+    name: StatPro-api
+    runtime: python
+    region: singapore
+    # A persistent disk needs a paid instance; the free plan wipes /tmp on every restart.
+    plan: starter
+    branch: main
+    autoDeploy: true
+    # The advanced extra brings numpy, scipy, statsmodels and python-docx, which the
+    # negative binomial regression, Gage R&R REML and DMAIC Word reports need.
+    buildCommand: pip install --upgrade pip && pip install -e ".[api,advanced]"
+    startCommand: statpro-api --storage /var/data/statpro --host 0.0.0.0 --port $PORT --public-origin https://statpro-mkax.vercel.app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        sync: false
+    disk:
+      name: statpro-data
+      mountPath: /var/data
+      sizeGB: 1
