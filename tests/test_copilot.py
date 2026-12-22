@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import os
 import json
 import sys
@@ -567,7 +568,8 @@ class RuleFirstCopilotProviderTests(unittest.TestCase):
             status = copilot_runtime_status()
 
         self.assertTrue(status["rulebase"]["configured"])
-        self.assertTrue(status["codex"]["ready"])
+        # Ready needs the optional codex extra; without it the status must say not ready instead of failing.
+        self.assertEqual(status["codex"]["ready"], importlib.util.find_spec("openai_codex") is not None)
         self.assertFalse(status["codex"]["live_verified"])
         self.assertNotIn("must-not-appear", repr(status))
 

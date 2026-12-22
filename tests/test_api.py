@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fastapi.testclient import TestClient
 
 from statpro.api import create_app
+from statpro.application.reports import find_pdf_browser
 from statpro.application.approval import (
     ApprovalPolicy,
     LocalApprovalAuthenticator,
@@ -718,10 +719,15 @@ class LocalApiContractTests(unittest.TestCase):
         self.assertEqual(report.headers["etag"], exported.headers["etag"])
         self.assertEqual(html.headers["content-type"], "text/html; charset=utf-8")
         self.assertIn("doe-report-001-doe-report.html", html.headers["content-disposition"])
-        self.assertEqual(pdf.status_code, 200)
-        self.assertEqual(pdf.headers["content-type"], "application/pdf")
-        self.assertTrue(pdf.content.startswith(b"%PDF-"))
-        self.assertIn("doe-report-001-doe-report.pdf", pdf.headers["content-disposition"])
+        if find_pdf_browser() is None:
+            # Without a local Chromium-compatible browser the API must refuse PDF with a clear reason.
+            self.assertEqual(pdf.status_code, 422)
+            self.assertIn("pdf_renderer_unavailable", pdf.text)
+        else:
+            self.assertEqual(pdf.status_code, 200)
+            self.assertEqual(pdf.headers["content-type"], "application/pdf")
+            self.assertTrue(pdf.content.startswith(b"%PDF-"))
+            self.assertIn("doe-report-001-doe-report.pdf", pdf.headers["content-disposition"])
         self.assertEqual(
             xlsx.headers["content-type"],
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
