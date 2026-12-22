@@ -1,7 +1,7 @@
 // Default demo data for StatPro analysis pages and the demo worksheets on the data page.
 // Values are fixed (generated once with a seeded random source) so results stay reproducible.
-import { importCsvWorksheet } from "./api";
-import type { StoredWorksheet } from "./types";
+import { addFmeaAction, addFmeaFailure, addFmeaProcessStep, createFmeaStudy, importCsvWorksheet } from "./api";
+import type { StoredFmeaStudy, StoredWorksheet } from "./types";
 
 /** I-MR: 30 individual thickness readings in time order; the last 7 drift upward. */
 export const demoImrValues = [10.22, 10.3, 10.16, 10.28, 10.13, 10.25, 10.45, 10.4, 10.1, 10.61, 10.33, 10.13, 10.31, 10.35, 10.51, 10.36, 10.31, 10.37, 10.55, 10.53, 10.41, 10.47, 10.52, 10.5, 10.55, 10.44, 10.68, 10.4, 10.58, 10.5];
@@ -99,4 +99,59 @@ export function seedDemoWorksheets(): Promise<void> {
     for (const dataset of demoWorksheets) await importDemoWorksheet(dataset);
   })().finally(() => { seeding = null; });
   return seeding;
+}
+
+/** Full factorial DOE page defaults: 2^3 design with 2 replicates, responses in standard order. */
+export const demoDoeFactors = [
+  { name: "온도", low: "180", high: "220" },
+  { name: "압력", low: "50", high: "80" },
+  { name: "시간", low: "20", high: "40" },
+];
+export const demoDoePredictionLevels = ["200", "65", "30"];
+export const demoDoeResponses = demoDoeRuns.map((run) => run[4]);
+
+export const demoFmeaStudyId = "DEMO-PFMEA-001";
+
+const fmeaDemo = {
+  name: "[데모] 커넥터 조립 공정 PFMEA",
+  steps: [
+    { step_id: "STEP-010", sequence: 10, name: "단자 압착", operation: "전선 피복을 벗기고 단자를 압착한다" },
+    { step_id: "STEP-020", sequence: 20, name: "하우징 삽입", operation: "압착 단자를 하우징 캐비티에 삽입한다" },
+    { step_id: "STEP-030", sequence: 30, name: "통전 검사", operation: "완성품의 도통·절연을 검사한다" },
+  ],
+  items: [
+    { item_id: "FA-001", process_step_id: "STEP-010", structure_element: "압착기", function: "단자를 규정 높이로 압착", requirement: "압착 높이 1.20±0.03 mm", failure_mode: "압착 높이 과소", effect: "접촉 저항 증가로 발열", cause: "금형 마모", prevention_control: "금형 교체 주기 관리", detection_control: "압착 높이 초품·중품 측정", ratings: { severity: 8, occurrence: 5, detection: 4 } },
+    { item_id: "FA-002", process_step_id: "STEP-010", structure_element: "피복 탈피기", function: "피복을 규정 길이로 탈피", requirement: "탈피 길이 4.0±0.3 mm", failure_mode: "심선 손상", effect: "인장 강도 저하로 단선", cause: "탈피 칼날 위치 틀어짐", prevention_control: "칼날 셋업 체크리스트", detection_control: "육안 검사", ratings: { severity: 7, occurrence: 4, detection: 6 } },
+    { item_id: "FA-003", process_step_id: "STEP-020", structure_element: "작업자", function: "단자를 정위치에 삽입", requirement: "락킹 완전 체결", failure_mode: "단자 반삽입", effect: "사용 중 단자 이탈", cause: "삽입력 부족", prevention_control: "삽입 지그 사용", detection_control: "리테이너 체결 확인", ratings: { severity: 9, occurrence: 3, detection: 5 } },
+    { item_id: "FA-004", process_step_id: "STEP-030", structure_element: "검사기", function: "불량품을 걸러냄", requirement: "도통·절연 전수 검사", failure_mode: "검사 누락", effect: "불량품 고객 유출", cause: "검사 프로그램 버전 오류", prevention_control: "프로그램 버전 잠금", detection_control: "일일 마스터 샘플 점검", ratings: { severity: 8, occurrence: 2, detection: 3 } },
+  ],
+  actions: [
+    { action_id: "ACT-001", item_id: "FA-001", description: "압착 높이 실시간 모니터링(CFM) 도입", owner: "생산기술팀" },
+    { action_id: "ACT-002", item_id: "FA-002", description: "탈피 길이·심선 손상 비전 검사 추가", owner: "품질팀" },
+  ],
+};
+
+function inDays(days: number) {
+  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Auto-loading of demo data is off in unit tests and when VITE_STATPRO_DEMO_SEED=false. */
+export const autoSeedDemo = import.meta.env.MODE !== "test" && import.meta.env.VITE_STATPRO_DEMO_SEED !== "false";
+
+let fmeaSeeding: Promise<StoredFmeaStudy> | null = null;
+
+/** Builds a complete demo PFMEA (process steps, failure analyses, actions) through the public API. */
+export function createDemoFmeaStudy(): Promise<StoredFmeaStudy> {
+  fmeaSeeding ??= buildDemoFmeaStudy().finally(() => { fmeaSeeding = null; });
+  return fmeaSeeding;
+}
+
+async function buildDemoFmeaStudy(): Promise<StoredFmeaStudy> {
+  const actor = "quality.engineer";
+  const at = () => new Date().toISOString();
+  let stored = await createFmeaStudy({ study_id: demoFmeaStudyId, name: fmeaDemo.name, study_type: "process", standard_version: "customer-standard-2026", actor, occurred_at: at() });
+  for (const step of fmeaDemo.steps) stored = await addFmeaProcessStep(demoFmeaStudyId, { ...step, expected_storage_version: stored.storage_version, actor: "process.engineer", occurred_at: at() });
+  for (const item of fmeaDemo.items) stored = await addFmeaFailure(demoFmeaStudyId, { ...item, expected_storage_version: stored.storage_version, actor, occurred_at: at() });
+  for (const [index, action] of fmeaDemo.actions.entries()) stored = await addFmeaAction(demoFmeaStudyId, { ...action, due_date: inDays(30 + index * 14), expected_storage_version: stored.storage_version, actor, occurred_at: at() });
+  return stored;
 }

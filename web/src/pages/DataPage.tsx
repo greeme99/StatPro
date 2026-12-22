@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { importCsvWorksheet, importParquetWorksheet, importSqliteWorksheet, importXlsxWorksheet, listWorksheets } from "../api";
 import { Button } from "../components/Button";
-import { demoWorksheets, importDemoWorksheet, seedDemoWorksheets, type DemoWorksheet } from "../demoData";
+import { autoSeedDemo, demoWorksheets, importDemoWorksheet, seedDemoWorksheets, type DemoWorksheet } from "../demoData";
 import type { StoredWorksheet } from "../types";
 
 function fileAsBase64(file: File): Promise<string> {
@@ -19,8 +19,6 @@ function fileAsBase64(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
-
-const autoSeedDemo = import.meta.env.MODE !== "test" && import.meta.env.VITE_STATPRO_DEMO_SEED !== "false";
 
 export function DataPage() {
   const navigate = useNavigate();
