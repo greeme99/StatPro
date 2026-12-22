@@ -94,6 +94,7 @@ function ScenarioCard({ scenario }: { scenario: PlaybookScenario }) {
         <div><dt>통계적 의미</dt><dd>{scenario.meaning}</dd></div>
         <div><dt>의사결정</dt><dd>{scenario.decision}</dd></div>
         <div><dt>현장 착안점</dt><dd>{scenario.tip}</dd></div>
+        {scenario.reference && <div><dt>참고 사례</dt><dd>{scenario.reference}</dd></div>}
       </dl>
       {datasets.length > 0 && <div className="playbook-datasets"><h4>테스트 데이터</h4>{datasets.map((dataset) => <DatasetCard key={dataset.key} dataset={dataset} />)}</div>}
     </div>
@@ -150,5 +151,9 @@ export function PlaybookDetailPage() {
       <header><span className="eyebrow">{chapter.phase}</span><h2 id={`chapter-${chapter.id}-title`}>{chapter.title}</h2><p>{chapter.summary}</p></header>
       {chapter.scenarios.map((scenario) => <ScenarioCard key={scenario.id} scenario={scenario} />)}
     </section>)}
+    {playbook.sources && <section className="playbook-chapter" id="sources" aria-labelledby="sources-title">
+      <header><span className="eyebrow">참고 자료</span><h2 id="sources-title">조사한 사례집·논문·문서</h2><p>사례의 인자, 설계, 결론은 아래 자료를 바탕으로 했고, 데모 데이터는 그 경향을 따라 만든 연습용 값입니다.</p></header>
+      <ul className="panel playbook-sources">{playbook.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer noopener">{source.label}</a></li>)}</ul>
+    </section>}
   </div>;
 }
