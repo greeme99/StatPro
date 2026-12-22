@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createCapabilityRun, getWorksheet } from "../api";
 import { Button } from "../components/Button";
 import type { StoredWorksheet } from "../types";
+import { demoCapabilityValues, lines } from "../demoData";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -17,7 +18,7 @@ export function CapabilitySetupPage() {
   const worksheetRevision = searchParams.get("revision");
   const [runId, setRunId] = useState(defaultRunId);
   const [model, setModel] = useState<"normal" | "nonnormal">("normal");
-  const [values, setValues] = useState("98.7\n99.2\n100.1\n99.5\n100.4\n101.0\n99.8\n100.2");
+  const [values, setValues] = useState(() => lines(demoCapabilityValues));
   const [lsl, setLsl] = useState("95");
   const [usl, setUsl] = useState("105");
   const [target, setTarget] = useState("100");

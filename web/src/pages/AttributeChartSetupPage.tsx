@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createAttributeChartRun } from "../api";
 import { Button } from "../components/Button";
+import { demoAttributeCounts, demoAttributeSizes, lines } from "../demoData";
 
 type AttributeChartKind = "p" | "np" | "c" | "u" | "p_prime" | "u_prime";
 
@@ -21,8 +22,8 @@ export function AttributeChartSetupPage() {
   const requestedChart = searchParams.get("chart");
   const chart: AttributeChartKind = requestedChart === "np" || requestedChart === "c" || requestedChart === "u" || requestedChart === "p_prime" || requestedChart === "u_prime" ? requestedChart : "p";
   const [runId, setRunId] = useState(() => defaultRunId(chart));
-  const [nonconforming, setNonconforming] = useState("2\n3\n2\n3\n25");
-  const [sampleSizes, setSampleSizes] = useState("100\n100\n100\n100\n100");
+  const [nonconforming, setNonconforming] = useState(() => lines(demoAttributeCounts));
+  const [sampleSizes, setSampleSizes] = useState(() => lines(demoAttributeSizes));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const countsRef = useRef<HTMLTextAreaElement>(null);

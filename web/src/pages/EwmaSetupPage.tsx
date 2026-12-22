@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createEwmaRun } from "../api";
 import { Button } from "../components/Button";
+import { demoEwmaValues } from "../demoData";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -16,7 +17,7 @@ function optionalNumber(text: string) {
 export function EwmaSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [valuesText, setValuesText] = useState("50 50 50 50 50 51 51 52 52 52 52 52");
+  const [valuesText, setValuesText] = useState(() => demoEwmaValues.join(" "));
   const [targetText, setTargetText] = useState("50");
   const [sigmaText, setSigmaText] = useState("1");
   const [weightText, setWeightText] = useState("0.2");

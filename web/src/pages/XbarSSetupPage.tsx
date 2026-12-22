@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createXbarSRun } from "../api";
 import { Button } from "../components/Button";
+import { demoXbarSSubgroups, rows } from "../demoData";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -17,9 +18,7 @@ function parseSubgroups(text: string) {
 export function XbarSSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [subgroupsText, setSubgroupsText] = useState(
-    "1 2 3 4 5 6 7 8 9 10\n2 3 4 5 6 7 8 9 10 11\n3 4 5 6 7 8 9 10 11 12",
-  );
+  const [subgroupsText, setSubgroupsText] = useState(() => rows(demoXbarSSubgroups));
   const [rules, setRules] = useState<"basic" | "nelson">("basic");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

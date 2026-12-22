@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createImrRun } from "../api";
 import { Button } from "../components/Button";
+import { demoImrValues, lines } from "../demoData";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -12,7 +13,7 @@ function defaultRunId() {
 export function ImrSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [values, setValues] = useState("10.2\n10.4\n10.1\n10.6\n10.3\n10.5\n10.2\n10.4");
+  const [values, setValues] = useState(() => lines(demoImrValues));
   const [target, setTarget] = useState("");
   const [rules, setRules] = useState<"basic" | "western_electric" | "nelson">("western_electric");
   const [error, setError] = useState("");
