@@ -49,7 +49,7 @@ function DatasetCard({ dataset }: { dataset: DemoWorksheet }) {
     setState("opening");
     setError("");
     try {
-      const page = await listWorksheets(200);
+      const page = await listWorksheets(100); // API maximum page size
       const existing = page.items.find(({ worksheet }) => worksheet.name === dataset.name);
       const target = existing ?? await importDemoWorksheet(dataset);
       navigate(`/data/${target.worksheet_id}`);

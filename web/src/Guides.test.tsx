@@ -96,7 +96,10 @@ describe("guide menus and pages", () => {
     const user = userEvent.setup();
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url.includes("/v1/worksheets?limit")) return new Response(JSON.stringify({ items: [], next_after: null }), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (url.includes("/v1/worksheets?limit")) {
+        expect(Number(new URL(url, "http://local").searchParams.get("limit"))).toBeLessThanOrEqual(100);
+        return new Response(JSON.stringify({ items: [], next_after: null }), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
       if (url.endsWith("/v1/worksheets/import-csv") && init?.method === "POST") return new Response(JSON.stringify({ worksheet_id: "ws-imr" }), { status: 201, headers: { "Content-Type": "application/json" } });
       return new Response(JSON.stringify({ detail: "not mocked" }), { status: 404, headers: { "Content-Type": "application/json" } });
     });
