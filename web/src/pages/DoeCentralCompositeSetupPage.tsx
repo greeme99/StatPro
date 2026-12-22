@@ -100,7 +100,7 @@ export function DoeCentralCompositeSetupPage() {
   }
 
   return <div className="page form-page" data-density="comfortable">
-    <Link className="back-link" to="/"><ArrowLeft aria-hidden="true" /> 분석 홈</Link>
+    <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
     <section className="page-heading"><div><span className="eyebrow">DOE / RESPONSE SURFACE</span><h1>중앙합성설계</h1><p>factorial·axial·center point로 곡률을 추정하고 완전 2차 반응표면 모형을 적합합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>

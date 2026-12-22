@@ -49,8 +49,8 @@ export function ProcessRail({
             <XAxis dataKey="index" stroke="var(--color-border-strong)" tick={{ fill: "var(--color-text-secondary)" }} />
             <YAxis
               domain={[
-                (dataMin: number) => Math.min(dataMin, lcl),
-                (dataMax: number) => Math.max(dataMax, ucl),
+                (dataMin: number) => Math.min(dataMin, lcl) - Math.abs(ucl - lcl || 1) * 0.08,
+                (dataMax: number) => Math.max(dataMax, ucl) + Math.abs(ucl - lcl || 1) * 0.08,
               ]}
               stroke="var(--color-border-strong)"
               tick={{ fill: "var(--color-text-secondary)" }}

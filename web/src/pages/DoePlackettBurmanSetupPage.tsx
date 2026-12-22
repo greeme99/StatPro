@@ -89,7 +89,7 @@ export function DoePlackettBurmanSetupPage() {
   }
 
   return <div className="page form-page" data-density="comfortable">
-    <Link className="back-link" to="/"><ArrowLeft aria-hidden="true" /> 분석 홈</Link>
+    <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
     <section className="page-heading"><div><span className="eyebrow">DOE / SCREENING</span><h1>Plackett–Burman 선별설계</h1><p>적은 실행으로 중요한 주효과 후보를 찾고 후속 실험 대상을 좁힙니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>

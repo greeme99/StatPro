@@ -152,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ProjectContextMenu />
         <div className="header-meta">
           <FavoriteMenu />
-          <span className={`connection-state${engine.state === "error" ? " is-error" : ""}`}><span aria-hidden="true">●</span> {engine.state === "ready" ? "엔진 연결됨" : engine.state === "error" ? "엔진 연결 오류" : "엔진 확인 중"}</span>
+          <span className={`connection-state${engine.state === "error" ? " is-error" : engine.state === "loading" ? " is-checking" : ""}`}><span aria-hidden="true">●</span> {engine.state === "ready" ? "엔진 연결됨" : engine.state === "error" ? "엔진 연결 오류" : "엔진 확인 중"}</span>
           <button
             className="icon-button"
             type="button"

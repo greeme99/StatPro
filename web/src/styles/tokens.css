@@ -55,6 +55,7 @@
   --color-focus-ring: var(--brand-on-dark); --color-scrim: rgba(15,20,32,.72);
 }
 
+:root { --row-h: 48px; --card-pad: var(--space-6); --grid-gap: var(--space-5); --body-size: 14px; }
 [data-density="comfortable"] { --row-h: 48px; --card-pad: var(--space-6); --grid-gap: var(--space-5); --body-size: 14px; }
 [data-density="compact"] { --row-h: 36px; --card-pad: var(--space-4); --grid-gap: var(--space-3); --body-size: 13px; }
 

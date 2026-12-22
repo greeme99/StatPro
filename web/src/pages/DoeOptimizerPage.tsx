@@ -152,7 +152,7 @@ export function DoeOptimizerPage() {
   }
 
   return <div className="page form-page" data-density="comfortable">
-    <Link className="back-link" to="/"><ArrowLeft aria-hidden="true" /> 분석 홈</Link>
+    <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
     <section className="page-heading"><div><span className="eyebrow">DOE / RESPONSE OPTIMIZER</span><h1>다중 응답 desirability 최적화</h1><p>같은 완전요인 설계의 여러 응답을 목표·최대·최소 기준으로 함께 최적화합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>

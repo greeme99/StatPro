@@ -161,7 +161,7 @@ export function DoeFractionalSetupPage() {
   }
 
   return <div className="page form-page" data-density="comfortable">
-    <Link className="back-link" to="/"><ArrowLeft aria-hidden="true" /> 분석 홈</Link>
+    <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
     <section className="page-heading"><div><span className="eyebrow">DOE / REGULAR FRACTION</span><h1>2수준 일부요인배치</h1><p>정규 2ᵏ⁻ᵖ 설계와 전체·단일요인 foldover를 만들고, 실행순서 응답의 주효과를 별칭 한계와 함께 분석합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>

@@ -8,6 +8,13 @@ import type { FailureAnalysis, FmeaStudyReport, RecommendedAction, StoredActionP
 
 const statusLabels = { draft: "작성 중", in_review: "검토 중", approved: "승인됨", archived: "보관됨" };
 const stepStatusLabels = { not_started: "미착수", in_progress: "진행 중", complete: "완료" };
+const stepGapLabels: Record<string, string> = {
+  process_step: "공정 단계", process_characteristic: "공정 특성", characteristics: "공정 특성", failure_analysis_item: "고장 분석 항목",
+  recommended_action: "권고 조치", review_submission: "검토 요청", approval: "승인", study_submitted: "검토 요청", study_approved: "승인",
+  control_plan_items: "Control Plan 항목", control_id: "Control Plan ID", characteristic_id: "특성 ID", control_method: "관리 방법",
+  measurement_method: "측정 방법", sample_size: "시료 크기", frequency: "측정 주기", reaction_plan: "이상 조치 계획", reaction_owner: "조치 담당자",
+  phase: "적용 단계", failure_item_ids: "연결 고장 항목", analysis_evidence: "SPC/MSA 분석 근거",
+};
 const evidenceStatusLabels = { verified: "일치", missing: "Run 없음", mismatch: "내용 불일치", unavailable: "검증 불가" };
 const stepTitles: Record<string, string> = {
   planning_and_preparation: "기획 및 준비",
@@ -391,7 +398,7 @@ export function FmeaStudyPage() {
       {study.seven_step_progress && <section className="panel seven-step-panel" aria-labelledby="seven-step-title">
         <header className="panel-heading"><div><span className="eyebrow">AIAG/VDA WORKFLOW</span><h2 id="seven-step-title">FMEA 7단계 진행</h2></div><span>실제 Study 증거에서 자동 산정</span></header>
         <ol className="seven-step-list">{study.seven_step_progress.map((step) => <li key={step.step_id} className={`step-${step.status}`}>
-          <span className="step-number">{step.step_number}</span><div><strong>{stepTitles[step.step_id] ?? step.title}</strong><span>{stepStatusLabels[step.status]} · 증거 {step.evidence_count}건</span>{step.gaps.length > 0 && <small>남은 항목: {step.gaps.join(", ")}</small>}</div>
+          <span className="step-number">{step.step_number}</span><div><strong>{stepTitles[step.step_id] ?? step.title}</strong><span>{stepStatusLabels[step.status]} · 증거 {step.evidence_count}건</span>{step.gaps.length > 0 && <small>남은 항목: {step.gaps.map((gap) => stepGapLabels[gap] ?? gap).join(", ")}</small>}</div>
         </li>)}</ol>
       </section>}
 

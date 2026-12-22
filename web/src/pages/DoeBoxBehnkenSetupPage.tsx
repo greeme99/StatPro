@@ -105,7 +105,7 @@ export function DoeBoxBehnkenSetupPage() {
   }
 
   return <div className="page form-page" data-density="comfortable">
-    <Link className="back-link" to="/"><ArrowLeft aria-hidden="true" /> 분석 홈</Link>
+    <Link className="back-link" to="/doe"><ArrowLeft aria-hidden="true" /> 실험계획법(DOE) 작업공간</Link>
     <section className="page-heading"><div><span className="eyebrow">DOE / RESPONSE SURFACE</span><h1>Box–Behnken 설계</h1><p>세 수준의 edge-midpoint와 center point로 완전 2차 반응표면 모형을 위한 실험표를 만듭니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
