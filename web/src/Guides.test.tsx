@@ -41,8 +41,14 @@ describe("playbook registry", () => {
     }
   });
 
-  it("offers fourteen demo worksheets", () => {
-    expect(demoWorksheets).toHaveLength(14);
+  it("offers seventeen demo worksheets", () => {
+    expect(demoWorksheets).toHaveLength(17);
+  });
+
+  it("lists Playbook-01 and Playbook-02 with their own scenario ids", () => {
+    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02"]);
+    const ids = playbooks.flatMap((playbook) => playbook.chapters.flatMap((chapter) => chapter.scenarios.map((scenario) => scenario.id)));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
 
@@ -67,6 +73,7 @@ describe("guide menus and pages", () => {
     const playbookMenu = screen.getByRole("region", { name: "플레이북" });
     expect(within(playbookMenu).getByRole("link", { name: /Playbook-01 · 현장 품질개선 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-01");
     expect(within(playbookMenu).getByRole("link", { name: /측정\(Measure\)/ })).toHaveAttribute("href", "/playbooks/playbook-01#chapter-measure");
+    expect(within(playbookMenu).getByRole("link", { name: /Playbook-02 · 현장 기초통계 활용 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-02");
     await user.click(screen.getByRole("button", { name: /사용설명서/ }));
     const manualMenu = screen.getByRole("region", { name: "사용설명서" });
     expect(within(manualMenu).getByRole("link", { name: /관리도\(SPC\)/ })).toHaveAttribute("href", "/manual#section-spc");
@@ -118,5 +125,14 @@ describe("guide menus and pages", () => {
     expect(screen.getByRole("heading", { name: "용어 설명" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "통계 지식" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /공정능력 분석 화면 열기/ })).toHaveAttribute("href", "/analyses/capability");
+  });
+
+  it("opens a Playbook-02 scenario screen with its inspection test data", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/playbooks/playbook-02"]}><App /></MemoryRouter>);
+    const scenario = await screen.findByRole("article", { name: "협력사 로트의 불량률이 계약 기준을 넘는지 판단하기" });
+    expect(within(scenario).getByRole("table", { name: /공급사 입고 검사 판정/ })).toBeInTheDocument();
+    await user.click(within(scenario).getByRole("link", { name: /단일 비율 검정 열기/ }));
+    expect(await screen.findByDisplayValue("20")).toBeInTheDocument();
   });
 });
