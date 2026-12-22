@@ -1091,8 +1091,8 @@ describe("StatPro UI", () => {
       metric_kind: "frequency",
       threshold_percentage: 80,
     });
-    expect(requestBody.items).toHaveLength(5);
-    expect(requestBody.items[0]).toEqual({ category: "스크래치", value: 42 });
+    expect(requestBody.items).toHaveLength(6);
+    expect(requestBody.items[0]).toEqual({ category: "스크래치", value: 48 });
     expect(await screen.findByRole("heading", { name: "조립 외관 불량 파레토 차트" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "파레토 차트의 접근 가능한 원본 표" })).toBeInTheDocument();
     expect(screen.getByText("우선 조사 분류")).toBeInTheDocument();

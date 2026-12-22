@@ -5,6 +5,7 @@ import { signOut } from "../auth";
 import { getHealth } from "../api";
 import { CopilotPanel } from "./CopilotPanel";
 import { FavoriteMenu } from "./FavoriteMenu";
+import { ManualMenu, PlaybookMenu } from "./HeaderGuideMenu";
 import { ProjectContextMenu } from "./ProjectContextMenu";
 
 const navigation = [
@@ -153,6 +154,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <ProjectContextMenu />
         <div className="header-meta">
+          <PlaybookMenu />
+          <ManualMenu />
           <FavoriteMenu />
           <span className={`connection-state${engine.state === "error" ? " is-error" : engine.state === "loading" ? " is-checking" : ""}`}><span aria-hidden="true">●</span> <span className="connection-state-label">{engine.state === "ready" ? "엔진 연결됨" : engine.state === "error" ? "엔진 연결 오류" : "엔진 확인 중"}</span></span>
           <button

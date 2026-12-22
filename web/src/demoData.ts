@@ -78,7 +78,15 @@ export const demoWorksheets: DemoWorksheet[] = [
   { key: "doe", name: "[데모] 2³ 요인실험 결과", purpose: "완전요인 DOE (온도·압력·시간, 반복 2)", csv: csv(["표준순서", "온도", "압력", "시간", "강도"], demoDoeRuns) },
   { key: "pareto", name: "[데모] 불량 유형별 건수", purpose: "파레토 분석·체크시트", csv: csv(["불량유형", "건수"], demoParetoCounts) },
   { key: "regression", name: "[데모] 공정 조건과 강도", purpose: "산점도·회귀 분석 (온도·압력 → 강도)", csv: csv(["온도", "압력", "강도"], demoRegressionRows) },
+  { key: "xbar-s", name: "[데모] 부분군 측정 (Xbar-S)", purpose: "Xbar-S 관리도 (부분군 20개 × 8, 후반 3개 이동)", csv: csv(["부분군", ...Array.from({ length: 8 }, (_, index) => `시료${index + 1}`)], demoXbarSSubgroups.map((group, index) => [index + 1, ...group])) },
+  { key: "ewma-cusum", name: "[데모] 작은 이동 감시 (EWMA·CUSUM)", purpose: "EWMA·CUSUM 관리도 (목표 50, σ 1, 각 30개)", csv: csv(["순번", "EWMA값", "CUSUM값"], demoEwmaValues.map((value, index) => [index + 1, value, demoCusumValues[index]])) },
+  { key: "two-groups", name: "[데모] 독립 두 집단 (개선 전·후 로트)", purpose: "독립표본 t·Mann–Whitney (각 15개)", csv: csv(["집단", "측정값"], [...demoGroupBefore.map((value) => ["개선 전", value]), ...demoGroupAfter.map((value) => ["개선 후", value])]) },
+  { key: "one-sample", name: "[데모] 목표값 비교 측정", purpose: "단일 표본 t-검정 (20개, 목표 100)", csv: csv(["순번", "측정값"], demoOneSampleValues.map((value, index) => [index + 1, value])) },
 ];
+
+export function findDemoWorksheet(key: string): DemoWorksheet | undefined {
+  return demoWorksheets.find((dataset) => dataset.key === key);
+}
 
 function toBase64(text: string) {
   const bytes = new TextEncoder().encode(text);
