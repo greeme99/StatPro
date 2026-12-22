@@ -21,6 +21,8 @@ export type PlaybookScenario = {
   meaning: string;
   decision: string;
   tip: string;
+  /** Published case or report this scenario is modelled on, in our own words. */
+  reference?: string;
 };
 
 export type PlaybookChapter = { id: string; number: number; phase: string; title: string; summary: string; scenarios: PlaybookScenario[] };
@@ -28,7 +30,7 @@ export type PlaybookChapter = { id: string; number: number; phase: string; title
 /** One row of a menu crosswalk: where a task lives in Minitab, in SPSS and in StatPro. */
 export type CrosswalkRow = { group: string; task: string; minitab: string; spss: string; screen: { label: string; to: string }; use: string };
 
-export type Playbook = { id: string; code: string; title: string; summary: string; audience: string; chapters: PlaybookChapter[]; crosswalk?: CrosswalkRow[] };
+export type Playbook = { id: string; code: string; title: string; summary: string; audience: string; chapters: PlaybookChapter[]; crosswalk?: CrosswalkRow[]; sources?: { label: string; url: string }[] };
 
 const analyses: MenuStep = { label: "분석 선택", to: "/analyses" };
 const hypothesis: MenuStep = { label: "가설검정" };
@@ -808,7 +810,278 @@ const spcIndustryPlaybook: Playbook = {
   ],
 };
 
-export const playbooks: Playbook[] = [fieldQualityPlaybook, basicStatisticsPlaybook, spcIndustryPlaybook];
+const doeHome: MenuStep = { label: "실험계획법(DOE)", to: "/doe" };
+const doeFullFactorial: ScenarioScreen = { label: "완전요인 설계", to: "/analyses/doe/full-factorial", path: [doeHome, { label: "설계 유형" }, { label: "완전요인", to: "/analyses/doe/full-factorial" }] };
+const doeFractional: ScenarioScreen = { label: "부분요인 설계", to: "/analyses/doe/fractional-factorial", path: [doeHome, { label: "설계 유형" }, { label: "부분요인", to: "/analyses/doe/fractional-factorial" }] };
+const doePlackettBurman: ScenarioScreen = { label: "Plackett–Burman 선별설계", to: "/analyses/doe/plackett-burman", path: [doeHome, { label: "설계 유형" }, { label: "Plackett–Burman", to: "/analyses/doe/plackett-burman" }] };
+const doeCentralComposite: ScenarioScreen = { label: "중심합성설계", to: "/analyses/doe/central-composite", path: [doeHome, { label: "반응표면" }, { label: "중심합성", to: "/analyses/doe/central-composite" }] };
+const doeBoxBehnken: ScenarioScreen = { label: "Box–Behnken 설계", to: "/analyses/doe/box-behnken", path: [doeHome, { label: "반응표면" }, { label: "Box–Behnken", to: "/analyses/doe/box-behnken" }] };
+const doeOptimizer: ScenarioScreen = { label: "응답 최적화", to: "/analyses/doe/response-optimizer", path: [doeHome, { label: "최적화" }, { label: "응답 최적화", to: "/analyses/doe/response-optimizer" }] };
+const randomizeOff = "'실행순서 무작위화'를 끄고";
+
+const doeIndustryPlaybook: Playbook = {
+  id: "playbook-04",
+  code: "Playbook-04",
+  title: "DOE 사용법과 업종별 실험 사례 플레이북",
+  summary: "미니탭·SPSS의 DOE 메뉴를 StatPro 화면과 짝짓고, 사출·프레스·SMT·도장·증착·용해·발효·식품 배합과 설계 단계 스펙 조정에서 실제로 쓰인 실험 설계를 데모 데이터로 따라 합니다.",
+  audience: "공정·설계 엔지니어, 품질 엔지니어, 신제품 개발 담당자, DOE를 처음 현장에 적용하는 리더",
+  crosswalk: [
+    { group: "설계 만들기", task: "2수준 완전요인", minitab: "Stat > DOE > Factorial > Create Factorial Design(Full factorial)", spss: "설계 생성 메뉴 없음(실행표를 직접 작성)", screen: { label: "완전요인 설계", to: "/analyses/doe/full-factorial" }, use: "요인 Low/High, 반복, 중심점, 블록을 넣으면 표준 순서 실행표와 분석을 한 화면에서 합니다." },
+    { group: "설계 만들기", task: "부분요인(2ᵏ⁻ᵖ)", minitab: "Stat > DOE > Factorial > Create Factorial Design(Designs에서 1/2·1/4 fraction)", spss: "Data > Orthogonal Design > Generate(Conjoint 옵션, 주효과 직교설계)", screen: { label: "부분요인 설계", to: "/analyses/doe/fractional-factorial" }, use: "생성식을 직접 넣거나 실행 수·최소 해상도로 자동 선택합니다. 결과에 별칭 구조가 함께 나옵니다." },
+    { group: "설계 만들기", task: "Plackett–Burman 선별", minitab: "Stat > DOE > Factorial > Create Factorial Design(Plackett-Burman design)", spss: "Data > Orthogonal Design > Generate로 주효과 설계 대체", screen: { label: "Plackett–Burman", to: "/analyses/doe/plackett-burman" }, use: "요인이 많을 때 12·20회 같은 적은 실행으로 중요한 인자만 골라냅니다." },
+    { group: "설계 만들기", task: "중심합성(CCD)", minitab: "Stat > DOE > Response Surface > Create Response Surface Design(Central composite)", spss: "설계 생성 메뉴 없음", screen: { label: "중심합성설계", to: "/analyses/doe/central-composite" }, use: "회전 가능형은 축점이 범위 밖으로 나가고, 면중심형은 Low/High 안에 머뭅니다." },
+    { group: "설계 만들기", task: "Box–Behnken", minitab: "Stat > DOE > Response Surface > Create Response Surface Design(Box-Behnken)", spss: "설계 생성 메뉴 없음", screen: { label: "Box–Behnken 설계", to: "/analyses/doe/box-behnken" }, use: "모든 인자가 동시에 극단값인 실행이 없어 위험한 조건을 피할 때 씁니다." },
+    { group: "분석·최적화", task: "요인설계 분석(효과·ANOVA)", minitab: "Stat > DOE > Factorial > Analyze Factorial Design", spss: "Analyze > General Linear Model > Univariate", screen: { label: "완전요인 설계", to: "/analyses/doe/full-factorial" }, use: "효과, 계수, p값, R², 적합결여(곡률)와 잔차를 한 번에 냅니다." },
+    { group: "분석·최적화", task: "주효과·교호작용 그림", minitab: "Stat > DOE > Factorial > Factorial Plots", spss: "Univariate 대화상자의 Plots(프로파일 도표)", screen: { label: "완전요인 설계", to: "/analyses/doe/full-factorial" }, use: "결과 화면에서 효과 크기 순서와 교호작용을 함께 확인합니다." },
+    { group: "분석·최적화", task: "반응표면 분석·등고선", minitab: "Stat > DOE > Response Surface > Analyze Response Surface Design, Contour Plot", spss: "2차항을 계산해 Analyze > Regression > Linear", screen: { label: "중심합성설계", to: "/analyses/doe/central-composite" }, use: "'정상점과 2요인 응답표면 격자 탐색'을 켜면 정상점과 등고선을 함께 봅니다." },
+    { group: "분석·최적화", task: "응답 최적화(다중 응답)", minitab: "Stat > DOE > Factorial(또는 Response Surface) > Response Optimizer", spss: "기본 메뉴 없음", screen: { label: "응답 최적화", to: "/analyses/doe/response-optimizer" }, use: "응답마다 목표·하한·상한과 중요도를 넣어 종합 만족도가 가장 높은 조건을 찾습니다." },
+    { group: "StatPro에 없는 설계", task: "혼합물 설계", minitab: "Stat > DOE > Mixture > Create Mixture Design", spss: "기본 메뉴 없음", screen: { label: "중심합성설계", to: "/analyses/doe/central-composite" }, use: "StatPro에는 아직 없습니다. 합이 100%로 묶이지 않도록 기준 원료 대비 함량을 요인으로 잡아 중심합성으로 대신합니다." },
+    { group: "StatPro에 없는 설계", task: "다구치(강건) 설계", minitab: "Stat > DOE > Taguchi > Create Taguchi Design", spss: "Data > Orthogonal Design > Generate로 직교배열 작성", screen: { label: "중심합성설계", to: "/analyses/doe/central-composite" }, use: "StatPro에는 아직 없습니다. R-1처럼 응답표면에서 기울기가 작은 영역을 찾아 강건 조건을 정합니다." },
+  ],
+  sources: [
+    { label: "Minitab 고객 사례: Ford Fiesta 카펫 브러시 마크(부분요인 + 중심점, 34회)", url: "https://www.minitab.com/en-us/case-studies/ford-motor-company-doe/" },
+    { label: "Minitab 고객 사례: Bobcat 레이저 절단(7요인 16회 1/2 부분요인)", url: "https://www.minitab.com/Case-Studies/Bobcat/" },
+    { label: "Minitab 블로그: 제조 현장의 DOE(CMP 6요인 16회) 1부", url: "https://blog.minitab.com/en/applying-statistics-in-quality-projects/a-doe-in-a-manufacturing-environment-part-1" },
+    { label: "Minitab 블로그: 제조 현장의 DOE 2부(결과와 최적화)", url: "https://blog.minitab.com/en/applying-statistics-in-quality-projects/a-doe-in-a-manufacturing-environment-part-2" },
+    { label: "Minitab 지원: 미니탭이 만드는 표준 설계 종류", url: "https://support.minitab.com/minitab/help-and-how-to/statistical-modeling/doe/supporting-topics/basics/which-standard-designs-can-minitab-create/" },
+    { label: "IBM SPSS: Orthogonal Design 생성(Conjoint 옵션)", url: "https://www.ibm.com/support/knowledgecenter/es/SSLVMB_24.0.0/spss/conjoint/idh_orth.html" },
+    { label: "IBM SPSS: GLM Univariate 분석", url: "https://www.ibm.com/support/knowledgecenter/en/SSLVMB_25.0.0/statistics_mainhelp_ddita/spss/base/idh_glmu.html" },
+    { label: "Plastics Technology: 사출 성형 DOE 1부", url: "https://www.ptonline.com/articles/design-of-experiments-for-injection-molding-part-1" },
+    { label: "Materials(MDPI, 2026): 프레스 굽힘 각도 요인설계", url: "https://www.mdpi.com/1996-1944/19/2/312" },
+    { label: "Jurnal Teknologi: 솔더 페이스트 인쇄 조건 DOE", url: "https://journals.utm.my/jurnalteknologi/article/view/754" },
+    { label: "MATEC Web of Conferences(2015): 조리기구 외부 스프레이 도장 2ᵏ 요인설계", url: "https://www.matec-conferences.org/articles/matecconf/pdf/2015/07/matecconf_acmme2015_03012.pdf" },
+    { label: "PMC: DC 마그네트론 스퍼터링 Box–Behnken 최적화", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10692907" },
+    { label: "DergiPark: 황산 침출(용해) 2³ 요인설계와 중심점", url: "https://dergipark.org.tr/en/download/article-file/568822" },
+    { label: "PMC: 찹쌀 발효음료 Box–Behnken 최적화", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9385904" },
+    { label: "PMC: 쿠키 배합·공정 중심합성 최적화", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6046021" },
+  ],
+  chapters: [
+    {
+      id: "usage",
+      number: 1,
+      phase: "사용법",
+      title: "DOE를 현장에서 쓰는 순서",
+      summary: "선별 → 특성화 → 최적화 → 확인의 순서로 실험 수를 아끼고, StatPro에서 실행표와 응답을 맞춰 넣는 법을 익힙니다.",
+      scenarios: [
+        {
+          id: "D-1",
+          title: "문제에 맞는 설계 고르기",
+          question: "인자가 많고 실험 비용이 비싸다. 처음부터 모든 조합을 돌려야 하는가?",
+          screens: [{ label: "DOE 작업공간", to: "/doe", path: [doeHome] }],
+          datasets: [],
+          prefill: "DOE 작업공간에서 완전요인, 부분요인, Plackett–Burman, 중심합성, Box–Behnken, 응답 최적화로 들어갑니다.",
+          steps: "인자 수 세기 → 목적 정하기(선별·특성화·최적화) → 실행 수와 별칭 위험 비교 → 중심점·반복 정하기",
+          result: "인자 6개 이상은 Plackett–Burman이나 해상도 III~IV 부분요인으로 선별(G-3, E-3), 2~5개는 중심점을 넣은 완전요인으로 효과와 교호작용 확인(E-1, E-2, P-1, H-1), 곡률이 보이면 중심합성·Box–Behnken으로 최적 조건 탐색(P-2, G-1, G-2, R-1)입니다.",
+          meaning: "2⁶ 완전요인은 64회지만 1/4 부분요인은 16회입니다. 대신 2요인 교호작용끼리 섞이므로(별칭), 효과가 큰 주효과와 관련된 교호작용이 진짜일 가능성이 높다는 원리(효과 계승)로 해석합니다.",
+          decision: "첫 실험에 예산의 25~40%만 쓰고, 남은 예산은 후속 실험과 확인 실험에 남깁니다.",
+          tip: "중심점 3~5회는 싸게 곡률과 순수오차를 알려 줍니다. 수준 간격은 효과가 보일 만큼 넓게, 현장에서 운전 가능한 범위 안에서 잡습니다.",
+          reference: "Minitab 고객 사례에서 Ford는 니들링 설비 6개 인자를 중심점을 넣은 부분요인 34회로 12일 만에 해결했고, Bobcat은 레이저 7개 인자를 16회 1/2 부분요인으로 선별한 뒤 3개 인자로 후속 실험해 생산 속도를 20% 넘게 높였습니다.",
+        },
+        {
+          id: "D-2",
+          title: "실행표와 응답을 StatPro에 맞춰 넣기",
+          question: "미니탭에서 만든 실행표대로 실험했다. StatPro에서 응답을 어떤 순서로 넣어야 하는가?",
+          screens: [doeFullFactorial],
+          datasets: ["doe-injection"],
+          prefill: "완전요인 화면은 무작위화 없이 표준 순서로 실행표를 만듭니다. 다른 DOE 화면은 '실행순서 무작위화'를 끄면 데모 작업표의 실행순서와 같아집니다.",
+          steps: "요인 이름과 Low/High 입력 → 반복·중심점·블록 입력 → 작업표의 응답 열을 실행순서대로 불러오기 또는 붙여넣기 → 실행",
+          result: "사출 데모는 요인 4개, 반복 1, 중심점 3으로 19개 응답이 필요하고, 작업표의 '길이(mm)' 열 19개가 그대로 들어갑니다.",
+          meaning: "실제 실험은 무작위 순서로 해야 시간에 따른 드리프트가 특정 인자 효과로 둔갑하지 않습니다. 다만 분석할 때는 응답이 설계표의 같은 행에 붙어 있어야 합니다.",
+          decision: "현장에서는 무작위 순서로 실험하고, 기록지에는 표준 순서 번호를 함께 적어 분석 전에 표준 순서로 다시 정렬합니다.",
+          tip: "미니탭 워크시트의 StdOrder 열로 정렬하면 StatPro 완전요인 화면의 표준 순서와 같습니다. 순서가 하나만 어긋나도 효과가 완전히 달라지니 첫 두 행의 요인 수준을 꼭 대조하세요.",
+          reference: "Minitab 블로그의 CMP 사례는 64회 완전요인 대신 16회 1/4 부분요인을 골랐고, 별칭된 교호작용은 공정 지식과 효과 계승 원리로 해석했습니다.",
+        },
+      ],
+    },
+    {
+      id: "assembly",
+      number: 2,
+      phase: "사출·프레스·SMT",
+      title: "부품 성형과 실장 공정의 조건 최적화",
+      summary: "치수·각도·솔더 높이처럼 규격이 있는 특성을 목표에 맞추는 조건을 찾습니다.",
+      scenarios: [
+        {
+          id: "E-1",
+          title: "사출 하우징 길이를 목표 치수에 맞추기(2⁴ + 중심점)",
+          question: "PC 하우징 길이가 목표 50.00 mm보다 0.06 mm 짧다. 보압만 올리면 되는가, 다른 조건도 같이 봐야 하는가?",
+          screens: [doeFullFactorial],
+          datasets: ["doe-injection"],
+          prefill: "요인 보압 60~90 MPa, 수지온도 280~310 ℃, 금형온도 80~100 ℃, 냉각시간 15~25 s, 반복 1, 중심점 3, 최대 교호작용 2, 예측 수준 90·305·90·20을 넣고 '길이(mm)' 열을 불러옵니다.",
+          steps: "요인·수준 입력 → 반복 1, 중심점 3 → 응답 불러오기 → 실행 → 효과 순서와 적합결여 확인 → 예측값 확인",
+          result: "효과는 보압 +0.089 mm, 수지온도 +0.041 mm, 보압×냉각시간 +0.021 mm(모두 p < 0.001), 금형온도 −0.014 mm(p 0.002), 냉각시간 +0.010 mm(p 0.009)입니다. R² 99.3%, 적합결여 p 0.68로 곡률이 없습니다. 보압 90, 수지온도 305, 금형온도 90, 냉각 20에서 예측 길이는 49.997 mm입니다.",
+          meaning: "보압이 치수를 가장 크게 움직이고, 보압 효과는 냉각시간이 길수록 커집니다(교호작용). 현재 조건(중심점 평균 49.94 mm)에서 보압과 수지온도를 함께 올리면 목표에 맞습니다.",
+          decision: "보압 90 MPa, 수지온도 305 ℃로 바꾸고 냉각시간은 20 s로 유지해 사이클 타임을 늘리지 않습니다. 확인 실험 5샷으로 평균과 산포를 검증합니다.",
+          tip: "PC 같은 비정질 수지는 수지온도, PA·POM 같은 결정성 수지는 금형온도가 더 중요합니다. 인자를 고를 때 수지 종류부터 확인하세요.",
+          reference: "Plastics Technology 연재는 보압이 치수에 가장 큰 영향을 주고, 비정질 수지는 수지온도, 결정성 수지는 금형온도가 주요 인자라고 정리합니다.",
+        },
+        {
+          id: "E-2",
+          title: "프레스 굽힘 스프링백을 일자 블록으로 실험하기",
+          question: "하루에 8번밖에 실험할 수 없다. 날짜가 바뀌는 영향이 결과에 섞이지 않게 하려면?",
+          screens: [doeFullFactorial],
+          datasets: ["doe-press"],
+          prefill: "요인 하사점보정 0~0.3 mm, 클리어런스 8~12 %, 펀치R 0~0.1 mm, 윤활 0~1, 반복 1, 블록 2, 중심점 0, 예측 수준 0·8·0·1, 최적화 목표 '응답 최소화'로 두고 '각도편차(°)' 열을 불러옵니다.",
+          steps: "블록 2 선택 → 생성된 블록 순서대로 응답 입력 → 실행 → 블록 효과와 교락된 항 확인",
+          result: "효과는 하사점보정 +0.93°, 클리어런스 +0.60°, 펀치R +0.19°(모두 p < 0.001), 하사점보정×펀치R +0.15°(p 0.001), 윤활 +0.09°(p 0.007)입니다. 블록(일자) 효과는 p 0.59로 작고, 블록은 4요인 교호작용과 교락됩니다. 모든 인자를 낮게 하면 예측 0.37°, 윤활을 켜면 0.44°입니다.",
+          meaning: "블록을 쓰면 날짜 차이가 고차 교호작용에만 섞이고 주효과와 2요인 교호작용은 깨끗하게 남습니다. 펀치 마모는 하사점이 틀어졌을 때 더 크게 나빠집니다.",
+          decision: "하사점을 기준 위치로 관리하고 클리어런스는 판두께의 8 %로 맞춥니다. 윤활의 영향은 0.07°에 불과하니 금형 수명을 위해 윤활은 유지합니다.",
+          tip: "펀치 마모처럼 바꾸기 어려운 인자를 날짜로 나누면 마모 효과와 날짜 효과가 섞입니다. 바꾸기 어려운 인자는 분할구 설계를 검토하세요.",
+          reference: "Materials(2026) 논문은 하사점, 클리어런스, 펀치 마모, 윤활의 2수준 요인설계를 이틀에 나눠 미니탭에서 일자를 블록으로 분석했고, 영향 순서가 하사점 > 클리어런스 > 마모 > 윤활이었습니다.",
+        },
+        {
+          id: "E-3",
+          title: "SMT 솔더 인쇄 5개 인자를 16회로 선별하기(2⁵⁻¹)",
+          question: "인쇄 조건 5개를 다 바꿔 보려면 32회가 필요하다. 절반으로 줄여도 믿을 수 있는가?",
+          screens: [doeFractional],
+          datasets: ["doe-smt-print"],
+          prefill: `요인 인쇄속도 30~60, 스퀴지압력 5~9, 스냅오프 0~0.5, 분리속도 0.5~2.0, 클리닝주기 5~15를 넣고 생성식 '클리닝주기 = 인쇄속도 스퀴지압력 스냅오프 분리속도'를 지정합니다. ${randomizeOff} '응답을 함께 분석'에 '솔더높이(µm)' 16개를 붙여넣습니다.`,
+          steps: "생성식 직접 지정 → 무작위화 끄기 → 응답 붙여넣기 → 실행 → 해상도와 별칭 확인 → 유의 효과 확인",
+          result: "해상도 V 설계입니다. 스퀴지압력 −16.1 µm, 스냅오프 +10.4 µm(모두 p < 0.001)가 유의하고 인쇄속도(p 0.12), 분리속도(p 0.33), 클리닝주기(p 0.71)는 유의하지 않습니다.",
+          meaning: "해상도 V는 주효과가 2요인 교호작용과 섞이지 않아 16회로도 주효과를 믿을 수 있습니다. 세 인자는 현재 범위에서 높이에 영향이 작으니 생산성 기준으로 정해도 됩니다.",
+          decision: "인쇄속도는 60 mm/s, 클리닝주기는 15장으로 생산성 쪽에 고정하고, 압력과 스냅오프 2개만 중심점을 넣은 2² 후속 실험으로 목표 높이 조건을 찾습니다.",
+          tip: "16회 해상도 IV 설계에서는 2요인 교호작용끼리 섞입니다. 인자 5개까지는 16회로 해상도 V를 만들 수 있으니 이 기회를 놓치지 마세요.",
+          reference: "Jurnal Teknologi 논문은 인쇄속도, 스퀴지압력, 스냅오프, 분리속도, 클리닝주기 5개 인자를 16회 요인설계로 실험했고, 미니탭 ANOVA에서 스퀴지압력과 스냅오프가 유의했습니다. 최적 조건에서 솔더 높이가 18% 개선되고 예측 오차는 1.61%였습니다.",
+        },
+      ],
+    },
+    {
+      id: "finishing",
+      number: 3,
+      phase: "도장·증착",
+      title: "후가공 막두께 최적화",
+      summary: "막두께는 규격 중심에 맞추면서 도료·가스·시간 같은 원가를 함께 줄이는 문제입니다.",
+      scenarios: [
+        {
+          id: "P-1",
+          title: "스프레이 도막두께는 목표에, 도료 사용량은 최소로(응답 최적화)",
+          question: "도막두께 55~65 µm를 지키면서 도료를 덜 쓰는 분사 조건이 있는가?",
+          screens: [doeFullFactorial, doeOptimizer],
+          datasets: ["doe-spray"],
+          prefill: "요인 분사시간 1.8~2.2 s, 노즐크기 1.2~1.6 mm, 공기압 4.6~5.4 bar, 반복 1, 중심점 3, 최대 교호작용 2. 응답 최적화에서 도막두께는 목표(하한 55, 목표 60, 상한 65), 도료사용량은 최소화(목표 34, 상한 42)로 두고 두 열을 각각 붙여넣습니다.",
+          steps: "완전요인으로 응답별 효과 확인 → 응답 최적화에 두 응답과 목표 입력 → 실행 → 종합 만족도와 조건 확인",
+          result: "도막두께는 분사시간 +8.5 µm, 노즐크기 +6.6 µm, 분사시간×노즐크기 +3.2 µm(p 0.002)가 유의합니다. 도료사용량은 분사시간 +5.6 g, 노즐크기 +3.9 g, 공기압 +1.0 g(p 0.013)입니다. 최적 조건은 분사시간 1.90 s, 노즐 1.43 mm, 공기압 4.6 bar로 도막두께 60.0 µm, 도료사용량 36.3 g, 종합 만족도 0.84입니다.",
+          meaning: "두께와 사용량은 같은 인자에 함께 움직여 한쪽만 보면 반대쪽이 나빠집니다. 공기압은 두께에는 영향이 작고 사용량만 늘리므로 낮추는 것이 유리합니다.",
+          decision: "현재 조건(2.0 s, 1.4 mm, 5.0 bar, 사용량 38.0 g)보다 개당 약 1.7 g(4.5%)을 줄입니다. 확인 실험 후 막두께 관리도(Playbook-03 S-5)로 유지합니다.",
+          tip: "응답 최적화는 모델 안에서만 믿을 수 있습니다. 최적점이 범위 경계(공기압 4.6)에 붙으면 그 바깥은 다음 실험으로 확인하세요.",
+          reference: "MATEC(2015) 논문은 조리기구 외부 도장을 2ᵏ 요인설계 64회로 실험해 분사시간, 노즐 크기, 두 인자의 교호작용이 도막두께에 유의함을 보였고, 최적 조건으로 개당 도료를 약 2.82 g 줄였습니다.",
+        },
+        {
+          id: "P-2",
+          title: "스퍼터 증착 막두께를 압력 변동에 둔감한 조건으로 맞추기(Box–Behnken)",
+          question: "목표 100 nm를 맞추되, 챔버 압력이 조금 흔들려도 두께가 변하지 않게 할 수 있는가?",
+          screens: [doeBoxBehnken],
+          datasets: ["doe-sputter"],
+          prefill: `요인 파워 150~250 W, 압력 3~7 mTorr, 시간 6~10 min, 중심점 3(자동)으로 두고 ${randomizeOff} '응답을 함께 분석'에 '막두께(nm)' 15개를 붙여넣습니다. '정상점과 2요인 응답표면 격자 탐색'을 켭니다.`,
+          steps: "Box–Behnken 15회 → 2차 모형 적합 → 제곱항 확인 → 정상점 분류 확인 → 압력 단면에서 기울기 0인 곳 찾기",
+          result: "R² 99.7%, 적합결여 p 0.54. 파워(계수 +13.9), 시간(+11.1), 압력(−6.4)과 압력²(−5.6, p < 0.001), 파워²(−3.2, p 0.005)가 유의합니다. 정상점은 안장점이고 범위 밖입니다. 압력은 약 3.85 mTorr에서 두께가 가장 크며, 파워 200 W·시간 8분·압력 3.85 mTorr에서 예측 100.2 nm입니다.",
+          meaning: "압력 3.85 mTorr에서는 ±0.5 mTorr가 흔들려도 두께 변화가 거의 0 nm이지만, 5 mTorr에서는 약 3.2 nm 변합니다. 곡선의 꼭대기(기울기 0)에 조건을 두면 잡음에 강해집니다.",
+          decision: "압력을 3.85 mTorr로 고정하고 두께 목표는 증착 시간으로 맞춥니다. 타깃이 소모되면 시간 보정표를 씁니다.",
+          tip: "정상점이 안장점이거나 범위 밖이면 그 점을 쓰지 말고, 범위 안의 단면과 등고선으로 판단합니다.",
+          reference: "PMC 논문은 DC 마그네트론 스퍼터링에서 회전속도·시간·전압 3요인을 Box–Behnken 15회로 실험하고 2차 모형(R² 약 97%)과 만족도 함수로 최적 조건을 찾았습니다.",
+        },
+      ],
+    },
+    {
+      id: "chemical",
+      number: 4,
+      phase: "화학·소재",
+      title: "용해 공정의 조건과 곡률 확인",
+      summary: "회분식 용해·침출 공정은 산 농도, 온도, 시간이 서로 비용과 얽혀 있어 효과 크기를 정량화하는 것이 핵심입니다.",
+      scenarios: [
+        {
+          id: "H-1",
+          title: "용해율을 올리는 산 농도·시간·온도 찾기(2³ + 중심점)",
+          question: "용해율을 높이려면 산을 더 넣을지, 온도를 올릴지, 시간을 늘릴지 무엇이 가장 효과적인가?",
+          screens: [doeFullFactorial],
+          datasets: ["doe-dissolve"],
+          prefill: "요인 산농도 1~5 M, 시간 1~5 h, 온도 70~100 ℃, 반복 1, 중심점 3, 최대 교호작용 2, 최적화 목표 '응답 최대화'로 두고 '용해율(%)' 열을 불러옵니다.",
+          steps: "실행 → 효과 순서 확인 → 적합결여(곡률) 확인 → 중심점 평균과 꼭짓점 평균 비교",
+          result: "효과는 산농도 +18.4%p(p < 0.001), 온도 +11.9%p(p 0.003), 시간 +6.4%p(p 0.024)이고 교호작용은 유의하지 않습니다. 적합결여 p 0.033으로 곡률이 있습니다. 중심점 평균 55.6%가 꼭짓점 평균 52.2%보다 3.4%p 높습니다. 최댓값은 5 M·5 h·100 ℃에서 예측 73.3%입니다.",
+          meaning: "중심점이 직선 모형보다 높다는 것은 효과가 점점 줄어드는(포화) 곡선이라는 뜻입니다. 그래서 가운데 조건이 꼭짓점 예측보다 효율이 좋고, 1차 모형만으로 최적점을 정하면 비용을 과하게 씁니다.",
+          decision: "산농도와 온도를 축으로 중심합성 후속 실험을 해서 약품·에너지 원가 대비 용해율이 가장 좋은 조건을 찾습니다. 시간은 효과가 작으니 생산 계획에 맞춰 3 h로 고정합니다.",
+          tip: "중심점은 실험 비용이 적게 들면서 곡률과 순수오차를 동시에 알려 줍니다. 회분 공정에서는 중심점을 실험 처음·중간·끝에 나눠 넣어 시간 드리프트도 봅니다.",
+          reference: "DergiPark 논문은 황산 침출을 산 농도 1~5 M, 시간 1~5 h, 온도 70~100 ℃의 2³ 요인설계와 중심점 3회로 실험했고, 영향 순서는 산 농도 > 온도 > 시간이었습니다.",
+        },
+      ],
+    },
+    {
+      id: "food",
+      number: 5,
+      phase: "주류·식품",
+      title: "발효 조건과 원료 배합 최적화",
+      summary: "관능·물성처럼 곡선으로 움직이는 응답은 반응표면으로, 원료가 많을 때는 선별설계로 시작합니다.",
+      scenarios: [
+        {
+          id: "G-1",
+          title: "발효 온도·시간·접종량으로 관능 점수 최대화(Box–Behnken)",
+          question: "온도를 올리면 빨리 익지만 맛이 떨어진다. 가장 맛있는 발효 조건은 어디인가?",
+          screens: [doeBoxBehnken],
+          datasets: ["doe-brew"],
+          prefill: `요인 발효온도 24~30 ℃, 발효시간 18~30 h, 접종량 1~3 g/L, 중심점 3으로 두고 ${randomizeOff} '관능점수' 15개를 붙여넣습니다. 격자 탐색 축은 발효온도와 발효시간입니다.`,
+          steps: "2차 모형 적합 → 유의 항 확인 → 정상점 분류(최대인지) 확인 → 등고선으로 운전 창 정하기",
+          result: "R² 98.5%, 적합결여 p 0.87. 발효온도(p 0.002), 발효시간(p < 0.001), 두 제곱항(p < 0.001), 온도×시간(p 0.009)이 유의하고 접종량은 유의하지 않습니다(p 0.24). 정상점은 최대점으로 27.5 ℃, 21.9 h, 2.7 g/L에서 예측 8.43점입니다.",
+          meaning: "온도와 시간 모두 너무 낮거나 높으면 점수가 떨어지는 산 모양입니다. 접종량은 효과가 작아 원가 기준으로 정해도 됩니다.",
+          decision: "온도 27.5 ℃, 시간 22 h로 정하고 접종량은 2.0 g/L로 낮춰 스타터 원가를 줄입니다. 확인 배치 3회로 예측 점수를 검증합니다.",
+          tip: "관능 점수는 평가자 편차가 크니 같은 패널로 평가하고, 시작 전에 평가자 일치도(속성 일치 분석)를 확인하세요.",
+          reference: "PMC 논문은 찹쌀 발효음료를 Box–Behnken 4요인으로 최적화했고 발효 시간과 온도가 유의, 스타터 양은 유의하지 않았습니다. 최적 27 ℃·22.5 h·2 g/L에서 확인 점수는 8.30 ± 0.25였습니다.",
+        },
+        {
+          id: "G-2",
+          title: "쿠키 배합의 설탕을 줄이면서 퍼짐비 지키기(중심합성)",
+          question: "당 저감 제품을 만들려는데, 설탕을 얼마나 줄여도 모양(퍼짐비)이 유지되는가?",
+          screens: [doeCentralComposite],
+          datasets: ["doe-cookie"],
+          prefill: `요인 설탕 50~70 g, 유지 30~45 g(밀가루 100 g 기준), CCD 유형 Rotatable, 중심점 5로 두고 ${randomizeOff} '퍼짐비' 13개를 붙여넣고 격자 탐색을 켭니다.`,
+          steps: "2차 모형 적합 → 정상점 위치 확인 → 등고선에서 퍼짐비 10.0 선 찾기 → 설탕이 가장 적은 지점 선택",
+          result: "R² 99.6%, 적합결여 p 0.38. 설탕(+0.54), 유지(+0.45), 설탕×유지(+0.13), 두 제곱항이 모두 유의합니다. 정상점(최대)은 설탕 74 g·유지 51 g으로 실험 범위 밖입니다. 현재 배합(60 g·37.5 g)은 9.54이고, 퍼짐비 10.0을 만드는 가장 적은 설탕은 63.2 g(유지 45 g)입니다.",
+          meaning: "범위 밖 정상점은 외삽이라 믿을 수 없습니다. 범위 안의 등고선을 따라가면 설탕 대신 유지를 늘려 같은 퍼짐비를 얻을 수 있음을 보여 줍니다.",
+          decision: "목표가 당 저감이라면 유지 증가가 열량을 올리는지 함께 따져 두 번째 응답(경도·열량)을 넣어 다시 최적화합니다.",
+          tip: "원료 비율의 합이 100%로 묶이는 배합은 혼합물 설계가 맞습니다. StatPro에서는 밀가루 100 g 기준 함량처럼 서로 독립적으로 움직이는 양으로 요인을 잡으세요.",
+          reference: "PMC 논문은 슈가 스냅 쿠키의 설탕·유지·물을 중심합성(20회)으로 최적화해 퍼짐비 모형 R² 0.978을 얻었고, 최적 배합은 밀가루 100 g당 설탕 59.65, 유지 46.68, 물 14였습니다.",
+        },
+        {
+          id: "G-3",
+          title: "신제품 소스의 원료 7종 중 점도를 좌우하는 원료 고르기(Plackett–Burman)",
+          question: "원료 7가지를 모두 조합해 보려면 128회가 필요하다. 점도에 중요한 원료만 먼저 고를 수 있는가?",
+          screens: [doePlackettBurman],
+          datasets: ["doe-sauce"],
+          prefill: `요인 전분 2~4, 잔탄검 0.1~0.3, 설탕 8~14, 식초 3~6, 소금 1.5~2.5, 유화제 0.2~0.6, 물엿 5~10(%), 기본 실행 수 12회로 두고 ${randomizeOff} '점도(cP)' 12개를 붙여넣습니다.`,
+          steps: "12회 설계 → 응답 분석 → 순위 효과(파레토) 확인 → 확인 후보 수준 확인",
+          result: "해상도 III 선별설계입니다. 전분 +807 cP, 잔탄검 +499 cP(모두 p < 0.001), 식초 −167 cP(p 0.001), 물엿 +74 cP(p 0.025)가 유의하고 설탕(p 0.34), 소금(p 0.17), 유화제(p 0.11)는 유의하지 않습니다.",
+          meaning: "Plackett–Burman은 주효과만 추정하고 교호작용은 여러 주효과에 나뉘어 섞입니다. 선별 결과는 '다음 실험에 넣을 원료 목록'으로만 씁니다.",
+          decision: "설탕·소금·유화제는 맛과 보존 기준으로 고정하고, 전분·잔탄검·식초 3가지로 중심합성 후속 실험을 해서 목표 점도 범위를 찾습니다.",
+          tip: "선별설계에 중심점을 몇 개 넣으면 곡률 여부를 미리 알 수 있습니다. 점도처럼 온도에 민감한 응답은 측정 온도를 고정하세요.",
+          reference: "미니탭은 Plackett–Burman을 2수준 해상도 III 선별설계로 분류합니다. Bobcat 사례처럼 선별 후 남은 2~3개 인자로 후속 실험하는 것이 일반적인 순서입니다.",
+        },
+      ],
+    },
+    {
+      id: "design-spec",
+      number: 6,
+      phase: "설계 단계",
+      title: "설계 치수를 강건하게 정하기",
+      summary: "양산 전에 시뮬레이션이나 시작품으로 실험해, 공차가 흔들려도 성능이 덜 변하는 설계값을 고릅니다.",
+      scenarios: [
+        {
+          id: "R-1",
+          title: "커넥터 단자 접촉력을 변위 공차에 둔감하게 설계하기(면중심 중심합성)",
+          question: "접촉력 목표는 1.5 N이다. 같은 1.5 N이라도 조립 변위가 ±0.05 mm 흔들릴 때 덜 변하는 설계가 있는가?",
+          screens: [doeCentralComposite],
+          datasets: ["doe-connector"],
+          prefill: `요인 판두께 0.20~0.30 mm, 굽힘R 0.3~0.6 mm, 변위 0.4~0.8 mm, CCD 유형 Face-centered, 중심점 4로 두고 ${randomizeOff} '접촉력(N)' 18개를 붙여넣습니다. 격자 탐색 축은 판두께와 변위입니다.`,
+          steps: "2차 모형 적합 → 변위² 항 확인 → 등고선에서 1.5 N 선 찾기 → 그 선 위에서 변위 방향 기울기가 작은 점 고르기",
+          result: "R² 99.9%. 판두께(+0.29), 변위(+0.26), 판두께×변위(+0.06), 변위²(−0.06)가 크게 유의합니다. 1.5 N을 내는 두 설계를 비교하면 판두께 0.23 mm·굽힘R 0.6 mm·변위 0.75 mm는 변위 ±0.05 mm에 접촉력이 0.07 N 변하고, 판두께 0.29 mm·굽힘R 0.45 mm·변위 0.45 mm는 0.20 N 변합니다.",
+          meaning: "변위² 항이 음수라 변위가 클수록 접촉력 곡선이 평평해집니다. 같은 목표값이라도 평평한 곳에 설계값을 두면 공차를 넓혀도 성능이 덜 흔들립니다. 이것이 강건 설계의 핵심입니다.",
+          decision: "얇은 판(0.23 mm)과 큰 변위(0.75 mm)로 설계해 변위 공차를 ±0.05 mm에서 더 넓힐 수 있는지 검토합니다. 공차를 넓히면 금형·조립 원가가 줄어듭니다.",
+          tip: "CAE 시뮬레이션은 반복해도 같은 값이 나오므로 반복 대신 중심점 몇 개로 수치 잡음만 확인합니다. 미니탭의 다구치 설계도 같은 목적(잡음에 둔감한 조건)을 직교배열로 풉니다.",
+          reference: "미니탭은 다구치 설계를 강건 설계용으로 따로 제공합니다(Stat > DOE > Taguchi). StatPro에서는 응답표면의 기울기를 비교하는 방식으로 같은 판단을 합니다.",
+        },
+      ],
+    },
+  ],
+};
+
+export const playbooks: Playbook[] = [fieldQualityPlaybook, basicStatisticsPlaybook, spcIndustryPlaybook, doeIndustryPlaybook];
 
 export function findPlaybook(id: string | undefined): Playbook | undefined {
   return playbooks.find((playbook) => playbook.id === id);

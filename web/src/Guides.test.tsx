@@ -41,8 +41,15 @@ describe("playbook registry", () => {
     }
   });
 
-  it("offers twenty-six demo worksheets", () => {
-    expect(demoWorksheets).toHaveLength(26);
+  it("offers thirty-six demo worksheets", () => {
+    expect(demoWorksheets).toHaveLength(36);
+  });
+
+  it("lays out the Playbook-04 DOE datasets in StatPro run order", () => {
+    const rows = (key: string) => (findDemoWorksheet(key)?.csv.trim().split("\n").length ?? 1) - 1;
+    expect([rows("doe-injection"), rows("doe-press"), rows("doe-smt-print"), rows("doe-spray"), rows("doe-sputter")]).toEqual([19, 16, 16, 11, 15]);
+    expect([rows("doe-dissolve"), rows("doe-brew"), rows("doe-cookie"), rows("doe-sauce"), rows("doe-connector")]).toEqual([11, 15, 13, 12, 18]);
+    expect(findDemoWorksheet("doe-injection")?.csv.split("\n")[1]).toBe("1,60,280,80,15,49.884");
   });
 
   it("lays out the Playbook-03 industry datasets in long format", () => {
@@ -63,8 +70,8 @@ describe("playbook registry", () => {
     }
   });
 
-  it("lists Playbook-01 to Playbook-03 with their own scenario ids", () => {
-    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02", "Playbook-03"]);
+  it("lists Playbook-01 to Playbook-04 with their own scenario ids", () => {
+    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02", "Playbook-03", "Playbook-04"]);
     const ids = playbooks.flatMap((playbook) => playbook.chapters.flatMap((chapter) => chapter.scenarios.map((scenario) => scenario.id)));
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -93,6 +100,7 @@ describe("guide menus and pages", () => {
     expect(within(playbookMenu).getByRole("link", { name: /측정\(Measure\)/ })).toHaveAttribute("href", "/playbooks/playbook-01#chapter-measure");
     expect(within(playbookMenu).getByRole("link", { name: /Playbook-02 · 현장 기초통계 활용 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-02");
     expect(within(playbookMenu).getByRole("link", { name: /Playbook-03 · 미니탭·SPSS 주요 기능과 업종별 SPC 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-03");
+    expect(within(playbookMenu).getByRole("link", { name: /Playbook-04 · DOE 사용법과 업종별 실험 사례 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-04");
     await user.click(screen.getByRole("button", { name: /사용설명서/ }));
     const manualMenu = screen.getByRole("region", { name: "사용설명서" });
     expect(within(manualMenu).getByRole("link", { name: /관리도\(SPC\)/ })).toHaveAttribute("href", "/manual#section-spc");
@@ -166,5 +174,17 @@ describe("guide menus and pages", () => {
     expect(within(scenario).getByRole("table", { name: /SMT AOI 로트별 결점 수/ })).toBeInTheDocument();
     await user.click(within(scenario).getByRole("link", { name: /u 관리도 열기/ }));
     expect(await screen.findByDisplayValue("u · 단위당 결점 수")).toBeInTheDocument();
+  });
+
+  it("shows Playbook-04 references, sources and an industry DOE screen", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/playbooks/playbook-04"]}><App /></MemoryRouter>);
+    const scenario = await screen.findByRole("article", { name: "SMT 솔더 인쇄 5개 인자를 16회로 선별하기(2⁵⁻¹)" });
+    expect(within(scenario).getByText(/스퀴지압력과 스냅오프가 유의했습니다/)).toBeInTheDocument();
+    expect(within(scenario).getByRole("table", { name: /DOE SMT 인쇄/ })).toBeInTheDocument();
+    const sources = screen.getByRole("region", { name: "조사한 사례집·논문·문서" });
+    expect(within(sources).getByRole("link", { name: /Ford Fiesta/ })).toHaveAttribute("href", "https://www.minitab.com/en-us/case-studies/ford-motor-company-doe/");
+    await user.click(within(scenario).getByRole("link", { name: /부분요인 설계 열기/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "2수준 일부요인배치" })).toBeInTheDocument();
   });
 });
