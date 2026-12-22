@@ -39,7 +39,7 @@ test("1024px 작업표에서 도구를 2열로 유지하고 열 선택을 키보
   await expect(table).toBeVisible();
   await expect(page.locator(".worksheet-tools-grid")).toHaveCSS("grid-template-columns", /.+\s.+/);
 
-  const column = page.getByRole("button", { name: /순간정지_초/ });
+  const column = page.getByRole("button", { name: /^순간정지_초/ });
   await column.focus();
   await page.keyboard.press("Enter");
   await expect(column).toHaveAttribute("aria-pressed", "true");
