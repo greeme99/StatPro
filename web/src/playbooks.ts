@@ -25,7 +25,10 @@ export type PlaybookScenario = {
 
 export type PlaybookChapter = { id: string; number: number; phase: string; title: string; summary: string; scenarios: PlaybookScenario[] };
 
-export type Playbook = { id: string; code: string; title: string; summary: string; audience: string; chapters: PlaybookChapter[] };
+/** One row of a menu crosswalk: where a task lives in Minitab, in SPSS and in StatPro. */
+export type CrosswalkRow = { group: string; task: string; minitab: string; spss: string; screen: { label: string; to: string }; use: string };
+
+export type Playbook = { id: string; code: string; title: string; summary: string; audience: string; chapters: PlaybookChapter[]; crosswalk?: CrosswalkRow[] };
 
 const analyses: MenuStep = { label: "분석 선택", to: "/analyses" };
 const hypothesis: MenuStep = { label: "가설검정" };
@@ -535,7 +538,277 @@ const basicStatisticsPlaybook: Playbook = {
   ],
 };
 
-export const playbooks: Playbook[] = [fieldQualityPlaybook, basicStatisticsPlaybook];
+const variablesCharts: MenuStep = { label: "계량형" };
+const attributeCharts: MenuStep = { label: "계수형" };
+const imrScreen: ScenarioScreen = { label: "I-MR 관리도", to: "/analyses/imr/new", path: [spc, controlCharts, variablesCharts, { label: "I-MR", to: "/analyses/imr/new" }] };
+const xbarRScreen: ScenarioScreen = { label: "Xbar-R 관리도", to: "/analyses/spc/xbar-r", path: [spc, controlCharts, variablesCharts, { label: "Xbar-R", to: "/analyses/spc/xbar-r" }] };
+const xbarSScreen: ScenarioScreen = { label: "Xbar-S 관리도", to: "/analyses/spc/xbar-s", path: [spc, controlCharts, variablesCharts, { label: "Xbar-S", to: "/analyses/spc/xbar-s" }] };
+const capabilityScreen: ScenarioScreen = { label: "공정능력 분석", to: "/analyses/capability", path: [{ label: "분석 선택", to: "/analyses?goal=capability" }, { label: "분석 목적: 공정능력" }, { label: "공정능력 분석", to: "/analyses/capability" }] };
+const controlChartHome: ScenarioScreen = { label: "관리도 작업공간", to: "/spc/control-charts", path: [spc, { label: "관리도", to: "/spc/control-charts" }] };
+
+const spcIndustryPlaybook: Playbook = {
+  id: "playbook-03",
+  code: "Playbook-03",
+  title: "미니탭·SPSS 주요 기능과 업종별 SPC 플레이북",
+  summary: "미니탭·SPSS에서 가장 많이 쓰는 기능을 StatPro 화면과 짝지어 보여 주고, 사출·SMT·도장·증착·용해로·주류·식품 배합 공정에서 실제로 쓰는 SPC 사례를 데모 데이터로 따라 합니다.",
+  audience: "미니탭·SPSS를 쓰던 품질·공정 엔지니어, 생산 관리자, SPC를 도입하는 현장 리더",
+  crosswalk: [
+    { group: "기초통계·가설검정", task: "기술통계(평균·표준편차·사분위)", minitab: "Stat > Basic Statistics > Display Descriptive Statistics", spss: "Analyze > Descriptive Statistics > Descriptives 또는 Explore", screen: { label: "기초통계", to: "/analyses/descriptive-statistics" }, use: "측정값 열 하나를 고르면 평균, 표준편차, 신뢰구간, 사분위를 한 번에 냅니다." },
+    { group: "기초통계·가설검정", task: "정규성 검정", minitab: "Stat > Basic Statistics > Normality Test", spss: "Analyze > Descriptive Statistics > Explore > Plots(Normality plots with tests)", screen: { label: "정규성 검정", to: "/analyses/normality" }, use: "StatPro는 Jarque–Bera 검정을 씁니다. 미니탭 기본은 Anderson–Darling, SPSS는 Shapiro–Wilk·K-S라서 p값이 조금 다를 수 있습니다." },
+    { group: "기초통계·가설검정", task: "히스토그램", minitab: "Graph > Histogram", spss: "Graphs > Chart Builder(히스토그램)", screen: { label: "히스토그램", to: "/spc/tools/histogram" }, use: "규격선(LSL·USL)과 함께 분포 모양과 치우침을 봅니다." },
+    { group: "기초통계·가설검정", task: "1-표본 t 검정", minitab: "Stat > Basic Statistics > 1-Sample t", spss: "Analyze > Compare Means > One-Sample T Test", screen: { label: "단일 표본 t-검정", to: "/analyses/hypothesis/one-sample-t" }, use: "평균이 목표값과 다른지 확인합니다. 셋업 승인, 협력사 성적서 검증에 씁니다." },
+    { group: "기초통계·가설검정", task: "2-표본 t 검정", minitab: "Stat > Basic Statistics > 2-Sample t", spss: "Analyze > Compare Means > Independent-Samples T Test", screen: { label: "독립표본 t-검정", to: "/analyses/hypothesis/independent-welch-t" }, use: "StatPro는 분산이 같다고 가정하지 않는 Welch 방식을 씁니다. 미니탭 기본값(등분산 가정 안 함)과 같은 방식입니다." },
+    { group: "기초통계·가설검정", task: "대응 t 검정", minitab: "Stat > Basic Statistics > Paired t", spss: "Analyze > Compare Means > Paired-Samples T Test", screen: { label: "대응표본 t-검정", to: "/analyses/hypothesis/paired-t" }, use: "같은 시료를 개선 전후, 두 측정기로 잰 값의 차이를 봅니다." },
+    { group: "기초통계·가설검정", task: "일원 분산분석", minitab: "Stat > ANOVA > One-Way", spss: "Analyze > Compare Means > One-Way ANOVA", screen: { label: "일원 분산분석", to: "/analyses/hypothesis/one-way-anova" }, use: "세 개 이상의 설비·라인·로트 평균을 한 번에 비교합니다." },
+    { group: "기초통계·가설검정", task: "단일 비율 검정", minitab: "Stat > Basic Statistics > 1 Proportion", spss: "Analyze > Compare Means and Proportions > One-Sample Proportions(29 이상)", screen: { label: "단일 비율 검정", to: "/analyses/hypothesis/one-sample-proportion" }, use: "불량률이 계약·목표 기준을 넘는지 판단합니다." },
+    { group: "기초통계·가설검정", task: "두 비율 비교", minitab: "Stat > Basic Statistics > 2 Proportions", spss: "Analyze > Compare Means and Proportions > Independent-Samples Proportions(29 이상)", screen: { label: "두 비율 비교", to: "/analyses/hypothesis/two-sample-proportion" }, use: "라인·교대·협력사 간 불량률 차이를 비교합니다." },
+    { group: "기초통계·가설검정", task: "카이제곱 독립성 검정", minitab: "Stat > Tables > Chi-Square Test for Association", spss: "Analyze > Descriptive Statistics > Crosstabs > Statistics(Chi-square)", screen: { label: "카이제곱 독립성 검정", to: "/analyses/hypothesis/chi-square-independence" }, use: "교대·설비 같은 범주와 합격 여부가 관련 있는지 봅니다." },
+    { group: "기초통계·가설검정", task: "상관분석", minitab: "Stat > Basic Statistics > Correlation", spss: "Analyze > Correlate > Bivariate", screen: { label: "산점도", to: "/spc/tools/scatter-diagram" }, use: "공정 조건과 품질 특성의 관계를 그림과 상관계수로 봅니다." },
+    { group: "기초통계·가설검정", task: "회귀분석", minitab: "Stat > Regression > Regression > Fit Regression Model", spss: "Analyze > Regression > Linear", screen: { label: "선형회귀 분석", to: "/analyses/regression/linear" }, use: "조건을 얼마나 바꾸면 결과가 얼마나 바뀌는지 식으로 구합니다." },
+    { group: "기초통계·가설검정", task: "Mann–Whitney 검정", minitab: "Stat > Nonparametrics > Mann-Whitney", spss: "Analyze > Nonparametric Tests > Legacy Dialogs > 2 Independent Samples", screen: { label: "Mann–Whitney U 검정", to: "/analyses/hypothesis/mann-whitney-u" }, use: "정규분포가 아니거나 이상값이 많을 때 두 그룹을 비교합니다." },
+    { group: "기초통계·가설검정", task: "표본 크기 계획", minitab: "Stat > Power and Sample Size > 2-Sample t", spss: "Analyze > Power Analysis > Compare Means(27 이상)", screen: { label: "표본크기 계획", to: "/analyses/power/two-sample-mean" }, use: "실험·검사 전에 몇 개를 재야 차이를 잡을 수 있는지 정합니다." },
+    { group: "SPC 관리도", task: "I-MR 관리도", minitab: "Stat > Control Charts > Variables Charts for Individuals > I-MR", spss: "Analyze > Quality Control > Control Charts > Individuals, Moving Range", screen: { label: "I-MR 관리도", to: "/analyses/imr/new" }, use: "배치·차지마다 값이 하나인 공정에 씁니다. 측정 순서를 그대로 넣습니다." },
+    { group: "SPC 관리도", task: "Xbar-R 관리도", minitab: "Stat > Control Charts > Variables Charts for Subgroups > Xbar-R", spss: "Analyze > Quality Control > Control Charts > X-bar, R, s", screen: { label: "Xbar-R 관리도", to: "/analyses/spc/xbar-r" }, use: "부분군 크기 2~8. 작업표의 부분군 열을 고르면 부분군별로 묶어 줍니다." },
+    { group: "SPC 관리도", task: "Xbar-S 관리도", minitab: "Stat > Control Charts > Variables Charts for Subgroups > Xbar-S", spss: "Analyze > Quality Control > Control Charts > X-bar, R, s(표준편차 선택)", screen: { label: "Xbar-S 관리도", to: "/analyses/spc/xbar-s" }, use: "부분군 크기 9 이상이거나 한 보드에서 여러 패드를 잴 때 씁니다." },
+    { group: "SPC 관리도", task: "p·np·c·u 관리도", minitab: "Stat > Control Charts > Attributes Charts > P, NP, C, U", spss: "Analyze > Quality Control > Control Charts > p, np 또는 c, u", screen: { label: "계수형 관리도", to: "/analyses/spc/attribute?chart=p" }, use: "불량품 수는 p·np, 결점 수는 c·u. 검사 수가 매번 다르면 p·u를 고릅니다." },
+    { group: "SPC 관리도", task: "EWMA·CUSUM 관리도", minitab: "Stat > Control Charts > Time-Weighted Charts > EWMA, CUSUM", spss: "기본 메뉴 없음(구문·확장 기능으로 작성)", screen: { label: "EWMA 관리도", to: "/analyses/spc/ewma" }, use: "1σ 안팎의 작은 평균 이동을 일반 관리도보다 먼저 잡습니다. 목표값과 σ를 직접 넣습니다." },
+    { group: "품질 도구·공정능력", task: "공정능력 분석(정규)", minitab: "Stat > Quality Tools > Capability Analysis > Normal", spss: "Control Charts 대화상자의 Statistics(규격 입력, 공정능력 지수)", screen: { label: "공정능력 분석", to: "/analyses/capability" }, use: "LSL·USL 중 하나만 있어도 됩니다. 관리도가 안정적일 때만 지수를 믿습니다." },
+    { group: "품질 도구·공정능력", task: "Gage R&R(교차)", minitab: "Stat > Quality Tools > Gage Study > Gage R&R Study (Crossed)", spss: "기본 메뉴 없음(분산성분 분석으로 대체)", screen: { label: "교차 Gage R&R", to: "/analyses/msa/gage-rr" }, use: "SPC를 시작하기 전에 측정기가 공정 변동을 가려낼 수 있는지 확인합니다." },
+    { group: "품질 도구·공정능력", task: "파레토 차트", minitab: "Stat > Quality Tools > Pareto Chart", spss: "Analyze > Quality Control > Pareto Charts", screen: { label: "파레토 차트", to: "/spc/tools/pareto-chart?example=demo" }, use: "불량 유형별 건수를 넣으면 누적 비율과 함께 먼저 잡을 항목을 보여 줍니다." },
+    { group: "품질 도구·공정능력", task: "완전요인 실험 설계", minitab: "Stat > DOE > Factorial > Create Factorial Design", spss: "설계 생성 메뉴 없음(분석은 Analyze > General Linear Model > Univariate)", screen: { label: "완전요인 설계", to: "/analyses/doe/full-factorial" }, use: "인자와 수준을 정하면 실험 순서표를 만들고 결과를 분석합니다." },
+  ],
+  chapters: [
+    {
+      id: "frequent",
+      number: 1,
+      phase: "기능 지도",
+      title: "미니탭·SPSS에서 쓰던 기능을 StatPro에서 쓰기",
+      summary: "위 대응표로 메뉴를 찾고, 이 장에서 관리도 고르는 법, 데이터 옮기는 법, 결과를 맞춰 볼 때 다른 점을 익힙니다.",
+      scenarios: [
+        {
+          id: "F-1",
+          title: "데이터 종류와 부분군으로 관리도 고르기",
+          question: "미니탭의 관리도 메뉴가 너무 많다. 우리 공정에는 어떤 관리도를 써야 하는가?",
+          screens: [controlChartHome],
+          datasets: [],
+          prefill: "관리도 작업공간에서 계량형·계수형 관리도를 모두 고를 수 있습니다.",
+          steps: "측정값인가 개수인가 → 한 번에 몇 개를 재는가 → 검사 수가 매번 같은가 → 작은 이동을 빨리 잡아야 하는가",
+          result: "이 플레이북의 사례 기준으로 배치당 1개는 I-MR(용해로·주류), 부분군 2~8개는 Xbar-R(사출·배합), 9개 안팎 이상은 Xbar-S(SMT 솔더), 불량품 수는 p(사출 외관), 결점 수는 u(SMT AOI), 작은 이동은 EWMA·CUSUM(도장 막두께)입니다.",
+          meaning: "관리도는 데이터가 만들어지는 방식에 맞아야 관리한계가 옳게 계산됩니다. 개수 데이터를 계량형 관리도에 넣거나 부분군을 섞으면 신호가 너무 많거나 너무 적게 나옵니다.",
+          decision: "특성마다 관리도 종류, 부분군 크기, 채취 주기를 관리 계획서에 먼저 적고 시작합니다.",
+          tip: "부분군은 같은 조건에서 짧은 시간에 뽑은 값입니다. 다른 캐비티·노즐·탱크를 섞을지는 무엇을 잡고 싶은지로 정합니다.",
+        },
+        {
+          id: "F-2",
+          title: "미니탭·SPSS 데이터를 StatPro 작업표로 옮기기",
+          question: "미니탭 워크시트에 있던 측정 데이터를 그대로 가져와 관리도를 그릴 수 있는가?",
+          screens: [{ label: "작업표 및 데이터", to: "/data", path: [{ label: "작업표 및 데이터", to: "/data" }, { label: "데이터 가져오기" }] }, xbarRScreen],
+          datasets: ["injection-weight"],
+          prefill: "사출 중량 데이터는 부분군·캐비티·중량 세 열로 된 긴 형식(한 줄에 측정값 하나)입니다.",
+          steps: "미니탭·SPSS에서 CSV로 저장 → 작업표로 가져오기 → Xbar-R 화면의 '작업표에서 불러오기'에서 측정값 열 '중량(g)', 부분군 열 '부분군' 선택 → 실행",
+          result: "100행이 부분군 25개(각 4개)로 묶여 Xbar-R 입력란에 채워집니다.",
+          meaning: "미니탭의 '한 열에 모두(All observations in one column)' 형식, SPSS의 '사례가 단위(Cases are units)' 형식과 같은 구조입니다. 부분군을 옆으로 펼친 형식이면 세로로 쌓아서 가져옵니다.",
+          decision: "앞으로 현장 기록지도 시각·부분군·측정값을 한 줄씩 적는 긴 형식으로 통일하면 어느 도구로도 바로 분석할 수 있습니다.",
+          tip: "작업표에서 불러오기는 값을 복사만 하고 작업표를 바꾸지 않습니다. 결측값을 0으로 적지 말고 비워 두세요.",
+        },
+        {
+          id: "F-3",
+          title: "미니탭과 결과가 조금 다를 때 확인할 점",
+          question: "같은 데이터인데 미니탭의 Cpk와 StatPro의 Cpk가 조금 다르다. 어느 쪽이 맞는가?",
+          screens: [capabilityScreen],
+          datasets: ["injection-weight"],
+          prefill: "사출 중량 100개를 불러오고 LSL 24.70, USL 25.30, 목표 25.00을 넣습니다.",
+          steps: "작업표에서 '중량(g)' 열 불러오기 → 규격 입력 → 실행 → 군내 σ 추정 방법 확인",
+          result: "StatPro는 Cp 2.24, Cpk 2.08(군내 σ 0.0446, 연속 값의 이동범위로 추정)입니다. 미니탭 기본값인 합동 표준편차(부분군 안 산포)로 계산하면 σ 0.0435, Cp 약 2.30, Cpk 약 2.14입니다.",
+          meaning: "두 결과 모두 맞습니다. 군내 σ를 어떻게 추정했는지가 다를 뿐입니다. StatPro는 측정 순서의 이동범위를, 미니탭은 부분군이 있으면 부분군 안 표준편차를 기본으로 씁니다. 관리도 규칙도 미니탭 기본은 규칙 1(3σ 밖)만이라 Nelson 규칙을 켠 결과와 신호 수가 다릅니다.",
+          decision: "고객 보고서에는 도구 이름보다 σ 추정 방법과 규칙 세트를 함께 적습니다. 회사 안에서는 한 가지 방법으로 통일합니다.",
+          tip: "차이가 0.1 이상 나면 데이터 순서가 섞였거나 부분군 구성이 다른 경우가 많습니다. 원본 순서를 먼저 확인하세요.",
+        },
+      ],
+    },
+    {
+      id: "electronics",
+      number: 2,
+      phase: "전자·부품 조립",
+      title: "사출 성형과 SMT 실장 공정",
+      summary: "캐비티·보드처럼 한 번에 여러 개가 만들어지는 공정은 부분군 관리도로, 외관·실장 불량은 계수형 관리도로 봅니다.",
+      scenarios: [
+        {
+          id: "S-1",
+          title: "사출 성형품 중량을 캐비티 부분군으로 관리하기",
+          question: "4캐비티 금형에서 매시간 한 샷씩 재는데, 규격 안이라도 공정이 변한 것을 알 수 있는가?",
+          screens: [xbarRScreen, capabilityScreen],
+          datasets: ["injection-weight"],
+          prefill: "작업표에서 측정값 열 '중량(g)', 부분군 열 '부분군'을 불러옵니다. 공정능력은 LSL 24.70, USL 25.30, 목표 25.00입니다.",
+          steps: "Xbar-R 실행 → R 차트로 캐비티 간 산포 안정 확인 → Xbar 차트 신호 확인 → 공정능력 실행",
+          result: "Xbar 중심 25.021 g, 관리한계 24.958~25.085 g. R 차트는 안정적이고 Xbar 차트에서 20·22·25번째 부분군이 관리상한을 넘습니다. 공정능력은 Cpk 2.08, Ppk 1.68입니다.",
+          meaning: "규격 대비 능력은 충분하지만 18번째 부분군 무렵부터 평균이 0.06 g 올라갔습니다. Cpk와 Ppk의 차이가 바로 이 평균 이동 때문입니다. 중량 증가는 금형 온도, 보압, 수지 건조 상태 변화의 흔한 신호입니다.",
+          decision: "18번째 부분군 전후의 변경점(수지 로트, 건조기 온도, 보압 설정)을 확인하고 원인을 기록합니다. 규격 안이므로 제품 격리는 하지 않습니다.",
+          tip: "캐비티 하나가 늘 무겁거나 가벼우면 R이 커져 관리한계가 넓어집니다. 그럴 때는 캐비티별로 따로 관리도를 그리거나 계층화로 먼저 확인합니다.",
+        },
+        {
+          id: "S-2",
+          title: "사출 외관 불량(미성형·버·웰드라인)을 p 관리도로 보기",
+          question: "어제 외관 불량이 갑자기 많았는데, 금형을 내려 점검해야 하는가?",
+          screens: [{ label: "p 관리도", to: "/analyses/spc/attribute?chart=p", path: [spc, controlCharts, attributeCharts, { label: "p", to: "/analyses/spc/attribute?chart=p" }] }],
+          datasets: ["injection-visual"],
+          prefill: "작업표에서 개수 열 '외관불량수', 표본 크기 열 '검사수'를 불러옵니다. 관리도 종류는 p입니다.",
+          steps: "차트 종류 p 확인 → 작업표에서 두 열 불러오기 → 실행 → 신호 날짜 확인",
+          result: "25일간 12,854개 중 287개 불량, 평균 불량률 2.23%. 14일차만 5.73%(541개 중 31개)로 관리상한 4.14%를 넘습니다.",
+          meaning: "3%를 넘은 날도 우연 변동 범위입니다. 검사 수가 매일 달라 관리한계도 날마다 조금씩 달라집니다.",
+          decision: "14일차에 있었던 금형 교체, 청소, 신규 작업자 투입 같은 변경점을 찾습니다. 다른 날은 대책 없이 두고 평균 2.23% 자체를 낮추는 일은 파레토로 따로 잡습니다.",
+          tip: "검사 수가 매일 같다면 np 관리도가 현장에서 읽기 쉽습니다. 불량 유형별 건수를 같이 기록해 두면 신호가 났을 때 원인을 빨리 좁힙니다.",
+        },
+        {
+          id: "S-3",
+          title: "SMT 솔더 페이스트 높이(SPI)로 스텐실 상태 관리하기",
+          question: "솔더 높이 평균은 괜찮은데 브리지·미납 불량이 늘었다. SPI 데이터로 미리 알 수 있었는가?",
+          screens: [xbarSScreen],
+          datasets: ["smt-solder-height"],
+          prefill: "작업표에서 측정값 열 '솔더높이(µm)', 부분군 열 '보드'를 불러옵니다(보드당 패드 8개).",
+          steps: "Xbar-S 실행 → S 차트 먼저 판독 → Xbar 차트 판독",
+          result: "Xbar 중심 119.3 µm(한계 113.1~125.6)로 평균 신호는 없습니다. S 차트 중심 5.68, 관리상한 10.31에서 16·17·20번째 보드가 한계를 넘고 15번째부터 산포가 커집니다.",
+          meaning: "평균이 그대로여도 패드 사이 높이 차이가 커지면 일부 패드는 너무 높고(브리지) 일부는 너무 낮습니다(미납). 스텐실 막힘이나 닦기(와이핑) 주기 초과의 전형적인 모습입니다.",
+          decision: "S 차트 신호가 나면 스텐실 와이핑을 하고, 산포가 커지기 시작한 15번째 보드보다 앞서 와이핑하도록 주기를 당겨 검증합니다.",
+          tip: "SMT처럼 한 보드에서 여러 값을 재면 평균보다 산포 차트가 먼저 이상을 알려 줍니다. 부분군 크기가 9 이상이면 R 대신 S를 씁니다.",
+        },
+        {
+          id: "S-4",
+          title: "SMT AOI 결점을 보드당 결점 수(u)로 관리하기",
+          question: "로트마다 보드 수가 다른데 결점 건수만 보고 판단해도 되는가?",
+          screens: [{ label: "u 관리도", to: "/analyses/spc/attribute?chart=u", path: [spc, controlCharts, attributeCharts, { label: "u", to: "/analyses/spc/attribute?chart=u" }] }],
+          datasets: ["smt-aoi-defects"],
+          prefill: "관리도 종류를 u로 바꾸고 작업표에서 개수 열 '결점수', 표본 크기 열 '검사보드수'를 불러옵니다.",
+          steps: "차트 종류 u 선택 → 두 열 불러오기 → 실행",
+          result: "25로트 1,433장에서 결점 682건, 보드당 평균 0.48건. 11번째 로트만 63장에 82건(보드당 1.30건)으로 관리상한을 넘습니다.",
+          meaning: "보드 수가 다르면 건수로는 비교할 수 없어 보드당 결점 수로 봅니다. 한 보드에 결점이 여러 개 날 수 있으니 불량품 비율(p)이 아니라 결점 수(u)를 씁니다.",
+          decision: "11번째 로트의 피더 교체, 노즐 막힘, 부품 릴 변경 기록을 확인합니다. 결점 위치가 특정 부품에 몰렸는지 AOI 이미지로 확인합니다.",
+          tip: "검사 수가 수천 단위로 커지면 u 관리도 한계가 너무 좁아져 신호가 남발됩니다. 그때는 Laney U′를 씁니다.",
+        },
+      ],
+    },
+    {
+      id: "finishing",
+      number: 3,
+      phase: "후가공·표면처리",
+      title: "스프레이 도장과 증착 막두께",
+      summary: "노즐 마모, 타깃 소모처럼 천천히 진행되는 변화는 누적형 관리도로 일찍 잡습니다.",
+      scenarios: [
+        {
+          id: "S-5",
+          title: "막두께의 작은 이동을 EWMA·CUSUM으로 먼저 잡기",
+          question: "도장(또는 증착) 막두께가 조금씩 두꺼워지는 것 같은데, I-MR에는 아무 신호가 없다. 정말 괜찮은가?",
+          screens: [
+            { label: "CUSUM 관리도", to: "/analyses/spc/cusum", path: [spc, controlCharts, variablesCharts, { label: "CUSUM", to: "/analyses/spc/cusum" }] },
+            { label: "EWMA 관리도", to: "/analyses/spc/ewma", path: [spc, controlCharts, variablesCharts, { label: "EWMA", to: "/analyses/spc/ewma" }] },
+            imrScreen,
+          ],
+          datasets: ["coating-thickness"],
+          prefill: "작업표에서 '막두께(µm)' 열을 불러오고 목표값 25, σ 0.6을 직접 넣습니다(기본값 50, 1이 아님). EWMA λ 0.2, CUSUM k 0.5·h 4는 그대로 둡니다.",
+          steps: "같은 40개 값으로 I-MR, CUSUM, EWMA를 차례로 실행 → 첫 신호 시점 비교",
+          result: "I-MR은 관리한계 23.46~27.09 µm 안이고 규칙 신호도 없습니다. CUSUM은 29번째 값부터, EWMA는 31번째 값에서 상향 신호를 냅니다. 실제로 26번째부터 평균이 25.09에서 25.58 µm로 약 0.5 µm 올라 있습니다.",
+          meaning: "1σ 안팎의 작은 이동은 I-MR이 늦게 잡습니다. CUSUM·EWMA는 목표와의 차이를 누적해 이동 뒤 4~6개 만에 알려 줍니다.",
+          decision: "CUSUM 신호가 나면 노즐 점검과 토출량 보정, 증착이면 타깃 사용 시간과 파워 보정을 확인합니다. 막두께가 규격을 넘기 전에 조치할 수 있습니다.",
+          tip: "목표값과 σ는 안정 구간 데이터로 한 번 정하고 고정합니다. 매번 현재 데이터로 다시 계산하면 이동이 목표에 묻혀 신호가 사라집니다.",
+        },
+      ],
+    },
+    {
+      id: "batch-process",
+      number: 4,
+      phase: "소재·화학 회분 공정",
+      title: "용해로 차지별 성분 관리",
+      summary: "한 차지(배치)에 값이 하나 나오는 공정은 I-MR로 관리하고, 원료 로트 변경을 꼭 기록합니다.",
+      scenarios: [
+        {
+          id: "S-6",
+          title: "용해로 차지별 농도로 측정 이상과 원료 변화 구분하기",
+          question: "용해액 농도가 한 번 튀었고 최근에는 조금 높게 나온다. 같은 문제인가?",
+          screens: [imrScreen],
+          datasets: ["dissolver-concentration"],
+          prefill: "작업표에서 '농도(%)' 열을 불러옵니다. 규칙 세트는 NIST WECO 기본값입니다. 목표값은 비워 둡니다.",
+          steps: "I-MR 실행 → 한계 밖 점과 연속 규칙 신호를 따로 확인 → 원료로트 열과 맞춰 보기",
+          result: "중심 32.24%, 관리한계 31.08~33.41%. 9번째 차지(33.54%)가 한계를 넘고 이동범위도 커집니다. 23~30번째 차지는 8개 연속 중심선 위(WECO 규칙 4)입니다. 원료 로트가 바뀐 21번째 차지 전후 평균은 32.13%와 32.48%입니다.",
+          meaning: "9번째는 한 점만 튀고 바로 돌아온 일회성 원인입니다(시료 채취·분석 오류, 투입량 오기). 23번째 이후는 원료 로트 변경과 맞물린 지속적 평균 이동입니다.",
+          decision: "9번째는 분석 기록과 투입 기록을 확인하고 닫습니다. 원료 로트 R-102는 성적서 성분을 확인하고 투입량 보정 기준을 새로 정합니다.",
+          tip: "회분 공정은 앞 차지의 잔량이 다음 차지에 영향을 줘 값이 서로 비슷해지는 경우(자기상관)가 있습니다. 신호가 지나치게 많으면 이를 먼저 의심합니다.",
+        },
+      ],
+    },
+    {
+      id: "food-beverage",
+      number: 5,
+      phase: "식음료",
+      title: "주류 발효, 식품 원료 배합, 포장 내용량",
+      summary: "발효·배합처럼 원료와 시간이 품질을 좌우하는 공정은 배치 간 변동과 배치 안 균일도를 나눠서 봅니다.",
+      scenarios: [
+        {
+          id: "S-7",
+          title: "발효 탱크별 알코올 도수의 안정성과 공정능력",
+          question: "도수가 규격 안에 들어오긴 하는데, 표시 도수 관리에 여유가 있는가?",
+          screens: [imrScreen, capabilityScreen],
+          datasets: ["brewing-alcohol"],
+          prefill: "작업표에서 '알코올도수(%)' 열을 불러옵니다. 공정능력 규격은 LSL 13.5, USL 14.5, 목표 14.0입니다(예시 규격).",
+          steps: "I-MR로 안정성 확인 → 공정능력 실행 → Cp와 Cpk 비교",
+          result: "I-MR 중심 14.09%, 관리한계 13.57~14.60%로 신호가 없습니다. 공정능력은 Cp 0.97, Cpk 0.80(상한 쪽), Ppk 0.79, 예상 규격 이탈 약 9,650 ppm(약 1%)입니다.",
+          meaning: "공정은 안정적이지만 능력이 부족합니다. 중심이 목표보다 0.09% 높아 Cpk가 떨어졌고, 중심을 맞춰도 Cp 0.97이라 1.33에는 모자랍니다.",
+          decision: "먼저 가수(물 조정) 기준을 바꿔 중심을 14.0%로 맞추고, 다음으로 발효 온도 편차와 원료 당도 편차를 줄이는 개선 과제를 잡습니다.",
+          tip: "안정적인데 능력이 부족하면 관리도 신호를 기다려도 소용없습니다. 공정 자체를 바꿔야 합니다. 표시 도수 허용 범위는 해당 법규와 사내 기준을 확인해 규격으로 씁니다.",
+        },
+        {
+          id: "S-8",
+          title: "원료 배합 배치의 당도와 혼합 균일도 관리하기",
+          question: "배치 평균 당도는 맞는데 소비자 클레임이 들어왔다. 배합이 고르게 섞였는지 어떻게 아는가?",
+          screens: [xbarRScreen],
+          datasets: ["mixing-brix"],
+          prefill: "작업표에서 측정값 열 '당도(Brix)', 부분군 열 '배치'를 불러옵니다(믹서 상·중·하 3곳 채취).",
+          steps: "Xbar-R 실행 → R 차트로 배치 안 균일도 확인 → Xbar 차트로 배치 간 평균 확인",
+          result: "Xbar 중심 11.98 Brix(한계 11.67~12.28)로 평균 신호는 없습니다. R 차트 중심 0.30, 관리상한 0.76에서 12·13번째 배치(범위 0.84, 0.85)가 한계를 넘습니다.",
+          meaning: "같은 믹서 안 세 곳의 차이(R)가 곧 혼합 균일도입니다. 평균은 맞아도 덜 섞이면 일부 제품은 달고 일부는 싱겁습니다.",
+          decision: "12~13번째 배치의 혼합 시간, 투입 순서, 교반 속도를 확인합니다. 혼합 시간을 줄였다면 되돌리고 R 관리상한을 출하 판정 기준에 추가합니다.",
+          tip: "부분군을 '한 배치 안 여러 위치'로 잡으면 R 차트는 균일도, Xbar 차트는 배치 간 차이를 보여 줍니다. 무엇을 부분군으로 묶느냐가 무엇을 볼지를 정합니다.",
+        },
+        {
+          id: "S-9",
+          title: "포장 내용량을 한쪽 규격으로 관리하기",
+          question: "표시량 500 g보다 적게 들어가면 안 되는데, 평균 503 g이면 충분한가?",
+          screens: [capabilityScreen],
+          datasets: ["net-content"],
+          prefill: "작업표에서 '내용량(g)' 열을 불러오고 LSL만 500을 넣습니다. USL과 목표는 비워 둡니다.",
+          steps: "LSL만 입력 → 실행 → Cpl(=Cpk)과 예상 미달 비율 확인",
+          result: "평균 503.18 g, 군내 σ 1.34 g. Cpk 0.79, Ppk 0.78, 표시량 미달 예상 약 9,960 ppm(약 1%)입니다.",
+          meaning: "평균이 3 g 높아도 산포가 커서 100개 중 1개꼴로 500 g 아래가 나옵니다. 한쪽 규격은 Cpl 하나만 의미가 있습니다.",
+          decision: "충전량 목표를 높이면 과충전 원가가 늘어나므로, 먼저 충전기 노즐별 편차를 줄여 σ를 낮춥니다. 그 전까지는 목표를 504 g 안팎으로 올려 미달을 줄입니다.",
+          tip: "과충전(기브어웨이) 원가와 미달 위험을 함께 보세요. σ를 1.34에서 0.8로 줄이면 같은 미달 위험에서 목표를 약 1.3 g 낮출 수 있습니다. 정량 표시 기준은 해당 법규를 확인합니다.",
+        },
+      ],
+    },
+    {
+      id: "operation",
+      number: 6,
+      phase: "운영",
+      title: "업종별 SPC를 관리 계획으로 묶기",
+      summary: "사례에서 본 특성·관리도·부분군·반응을 한 장의 관리 계획으로 정리합니다.",
+      scenarios: [
+        {
+          id: "O-1",
+          title: "업종별 관리 계획 한 장으로 정리하기",
+          question: "공정마다 관리도를 그렸다. 현장에서 계속 돌아가게 하려면 무엇을 정해 두어야 하는가?",
+          screens: [controlChartHome],
+          datasets: [],
+          prefill: "S-1~S-9의 결과를 관리 계획 예시로 씁니다.",
+          steps: "특성 → 관리도와 부분군 → 채취 주기 → 신호 유형별 1차 조치와 책임자 → 재계산 조건",
+          result: "사출 중량(Xbar-R, 시간당 1샷), 외관(p, 일별), SMT 솔더 높이(Xbar-S, 보드별), AOI(u, 로트별), 막두께(CUSUM, 시간별), 용해 농도(I-MR, 차지별), 도수(I-MR+능력, 탱크별), 배합 당도(Xbar-R, 배치별), 내용량(능력, 교대별)",
+          meaning: "관리도는 신호가 났을 때 누가 무엇을 하는지 정해져 있어야 효과가 납니다. 한계 밖 1점, 연속 이탈, 산포 증가, 누적 신호는 원인의 성격이 달라 조치도 다릅니다.",
+          decision: "특성마다 1차 조치(재측정·설비 점검·격리)와 2차 조치(원인 분석·보정 기준 변경)를 관리 계획서와 FMEA에 함께 적습니다.",
+          tip: "관리한계는 공정을 바꾼 뒤 안정 구간 20~25개 부분군이 쌓였을 때만 다시 계산합니다. 매일 다시 계산하면 이동이 한계 안으로 숨습니다.",
+        },
+      ],
+    },
+  ],
+};
+
+export const playbooks: Playbook[] = [fieldQualityPlaybook, basicStatisticsPlaybook, spcIndustryPlaybook];
 
 export function findPlaybook(id: string | undefined): Playbook | undefined {
   return playbooks.find((playbook) => playbook.id === id);

@@ -41,12 +41,30 @@ describe("playbook registry", () => {
     }
   });
 
-  it("offers seventeen demo worksheets", () => {
-    expect(demoWorksheets).toHaveLength(17);
+  it("offers twenty-six demo worksheets", () => {
+    expect(demoWorksheets).toHaveLength(26);
   });
 
-  it("lists Playbook-01 and Playbook-02 with their own scenario ids", () => {
-    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02"]);
+  it("lays out the Playbook-03 industry datasets in long format", () => {
+    const rowCount = (key: string) => (findDemoWorksheet(key)?.csv.trim().split("\n").length ?? 1) - 1;
+    expect(rowCount("injection-weight")).toBe(100);
+    expect(rowCount("smt-solder-height")).toBe(160);
+    expect(rowCount("mixing-brix")).toBe(60);
+    expect(rowCount("coating-thickness")).toBe(40);
+    expect(findDemoWorksheet("injection-weight")?.csv.split("\n")[0]).toContain("부분군,캐비티,중량(g)");
+  });
+
+  it("links every crosswalk row to an existing StatPro screen", () => {
+    const rows = playbooks.flatMap((playbook) => playbook.crosswalk ?? []);
+    expect(rows.length).toBeGreaterThanOrEqual(20);
+    for (const row of rows) {
+      expect(hasRoute(row.screen.to), `${row.task} → ${row.screen.to}`).toBe(true);
+      expect(row.minitab.length && row.spss.length && row.use.length).toBeTruthy();
+    }
+  });
+
+  it("lists Playbook-01 to Playbook-03 with their own scenario ids", () => {
+    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02", "Playbook-03"]);
     const ids = playbooks.flatMap((playbook) => playbook.chapters.flatMap((chapter) => chapter.scenarios.map((scenario) => scenario.id)));
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -74,6 +92,7 @@ describe("guide menus and pages", () => {
     expect(within(playbookMenu).getByRole("link", { name: /Playbook-01 · 현장 품질개선 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-01");
     expect(within(playbookMenu).getByRole("link", { name: /측정\(Measure\)/ })).toHaveAttribute("href", "/playbooks/playbook-01#chapter-measure");
     expect(within(playbookMenu).getByRole("link", { name: /Playbook-02 · 현장 기초통계 활용 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-02");
+    expect(within(playbookMenu).getByRole("link", { name: /Playbook-03 · 미니탭·SPSS 주요 기능과 업종별 SPC 플레이북/ })).toHaveAttribute("href", "/playbooks/playbook-03");
     await user.click(screen.getByRole("button", { name: /사용설명서/ }));
     const manualMenu = screen.getByRole("region", { name: "사용설명서" });
     expect(within(manualMenu).getByRole("link", { name: /관리도\(SPC\)/ })).toHaveAttribute("href", "/manual#section-spc");
@@ -134,5 +153,18 @@ describe("guide menus and pages", () => {
     expect(within(scenario).getByRole("table", { name: /공급사 입고 검사 판정/ })).toBeInTheDocument();
     await user.click(within(scenario).getByRole("link", { name: /단일 비율 검정 열기/ }));
     expect(await screen.findByDisplayValue("20")).toBeInTheDocument();
+  });
+
+  it("shows the Minitab and SPSS crosswalk and opens an industry SPC screen", async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={["/playbooks/playbook-03"]}><App /></MemoryRouter>);
+    const crosswalk = await screen.findByRole("region", { name: "미니탭·SPSS 메뉴와 StatPro 화면" });
+    const row = within(crosswalk).getByRole("row", { name: /Xbar-R 관리도/ });
+    expect(within(row).getByText("Stat > Control Charts > Variables Charts for Subgroups > Xbar-R")).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Xbar-R 관리도" })).toHaveAttribute("href", "/analyses/spc/xbar-r");
+    const scenario = screen.getByRole("article", { name: "SMT AOI 결점을 보드당 결점 수(u)로 관리하기" });
+    expect(within(scenario).getByRole("table", { name: /SMT AOI 로트별 결점 수/ })).toBeInTheDocument();
+    await user.click(within(scenario).getByRole("link", { name: /u 관리도 열기/ }));
+    expect(await screen.findByDisplayValue("u · 단위당 결점 수")).toBeInTheDocument();
   });
 });
