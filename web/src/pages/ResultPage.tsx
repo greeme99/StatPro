@@ -276,9 +276,24 @@ function LogisticRegressionResult({ result }: { result: StoredRun["result"] }) {
   </>;
 }
 
+const capabilityIndexOrder = ["cp", "cpk", "cpl", "cpu", "cpm", "pp", "ppk", "ppl", "ppu", "cnp", "cnpk", "cnpl", "cnpu"];
+const capabilityIndexLabel = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+const capabilityJudgement = (name: string, value: number | null) => {
+  if (value === null || !/k$/.test(name)) return null;
+  if (value >= 1.33) return <span className="status-text is-success"><CheckCircle2 aria-hidden="true" /> 충분 (≥ 1.33)</span>;
+  if (value >= 1) return <span className="status-text is-warning"><AlertTriangle aria-hidden="true" /> 개선 필요 (1.00–1.33)</span>;
+  return <span className="status-text is-danger"><AlertTriangle aria-hidden="true" /> 부족 (&lt; 1.00)</span>;
+};
+const nonconformanceLabels: Record<string, string> = {
+  expected_lower_ppm: "예상 하한 이탈 (PPM)", expected_upper_ppm: "예상 상한 이탈 (PPM)", expected_total_ppm: "예상 전체 이탈 (PPM)",
+  observed_lower_count: "관측 하한 이탈 (개)", observed_upper_count: "관측 상한 이탈 (개)", observed_total_count: "관측 전체 이탈 (개)",
+  observed_lower_ppm: "관측 하한 이탈 (PPM)", observed_upper_ppm: "관측 상한 이탈 (PPM)", observed_total_ppm: "관측 전체 이탈 (PPM)",
+};
+
 function CapabilityResult({ view }: { view: CapabilityView }) {
   const indexLabel = view.model === "normal" ? "Cp/Cpk · Pp/Ppk" : "Cnp/Cnpk";
-  const indexRows = Object.entries(view.indices);
+  const rank = (name: string) => { const index = capabilityIndexOrder.indexOf(name.toLowerCase()); return index === -1 ? capabilityIndexOrder.length : index; };
+  const indexRows = Object.entries(view.indices).sort(([left], [right]) => rank(left) - rank(right));
   const defectRows = Object.entries(view.nonconformance);
   return <>
     <section className="metric-grid result-metrics" aria-label="공정능력 분석 요약">
@@ -288,8 +303,8 @@ function CapabilityResult({ view }: { view: CapabilityView }) {
       <article className="metric-card"><span>{view.model === "normal" ? "전체 σ" : "등가 σ"}</span><strong>{statistic(view.overallSigma)}</strong><small>장기 변동 추정</small></article>
       {view.withinSigma !== null && <article className="metric-card"><span>군내 σ</span><strong>{statistic(view.withinSigma)}</strong><small>이동범위 기반</small></article>}
     </section>
-    <section className="panel table-panel"><header className="panel-heading"><div><span className="eyebrow">CAPABILITY INDICES</span><h2>능력 지수</h2></div><span>{view.model === "normal" ? "군내·전체 변동 비교" : "경험적 꼬리 분위수 기반"}</span></header><div className="table-scroll"><table><thead><tr><th scope="col">지수</th><th scope="col">값</th></tr></thead><tbody>{indexRows.map(([name, value]) => <tr key={name}><td>{name.toUpperCase()}</td><td>{statistic(value)}</td></tr>)}</tbody></table></div></section>
-    <section className="panel table-panel"><header className="panel-heading"><div><span className="eyebrow">NONCONFORMANCE</span><h2>규격 이탈</h2></div><span>관측값 기준 {view.model === "normal" ? "예측 PPM 포함" : "관측 PPM"}</span></header><div className="table-scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">값</th></tr></thead><tbody>{defectRows.map(([name, value]) => <tr key={name}><td>{name.replaceAll("_", " ")}</td><td>{name.includes("ppm") ? statistic(value, 1) : statistic(value)}</td></tr>)}</tbody></table></div>{view.lowerQuantile !== null && <p className="supporting-copy">경험적 하위 분위수 {statistic(view.lowerQuantile)}, 상위 분위수 {statistic(view.upperQuantile)}를 사용했습니다.</p>}</section>
+    <section className="panel table-panel"><header className="panel-heading"><div><span className="eyebrow">CAPABILITY INDICES</span><h2>능력 지수</h2></div><span>{view.model === "normal" ? "군내·전체 변동 비교" : "경험적 꼬리 분위수 기반"}</span></header><div className="table-scroll"><table><thead><tr><th scope="col">지수</th><th scope="col">값</th><th scope="col">판정</th></tr></thead><tbody>{indexRows.map(([name, value]) => <tr key={name}><td>{capabilityIndexLabel(name.toLowerCase())}</td><td>{statistic(value)}</td><td>{capabilityJudgement(name.toLowerCase(), value) ?? "—"}</td></tr>)}</tbody></table></div></section>
+    <section className="panel table-panel"><header className="panel-heading"><div><span className="eyebrow">NONCONFORMANCE</span><h2>규격 이탈</h2></div><span>관측값 기준 {view.model === "normal" ? "예측 PPM 포함" : "관측 PPM"}</span></header><div className="table-scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">값</th></tr></thead><tbody>{defectRows.map(([name, value]) => <tr key={name}><td>{nonconformanceLabels[name] ?? name.replaceAll("_", " ")}</td><td>{name.includes("ppm") ? statistic(value, 1) : name.includes("count") && value !== null ? String(Math.round(value)) : statistic(value)}</td></tr>)}</tbody></table></div>{view.lowerQuantile !== null && <p className="supporting-copy">경험적 하위 분위수 {statistic(view.lowerQuantile)}, 상위 분위수 {statistic(view.upperQuantile)}를 사용했습니다.</p>}</section>
   </>;
 }
 
