@@ -1084,7 +1084,8 @@ h1, h2, h3 { word-break: keep-all; text-wrap: balance; }
 .playbook-dataset-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .manual-block { margin-bottom: var(--space-4); }
 .manual-steps, .manual-knowledge { display: grid; gap: var(--space-2); margin: var(--space-0); padding-inline-start: var(--space-6); }
-.manual-knowledge { padding: var(--card-pad) var(--card-pad) var(--card-pad) calc(var(--card-pad) + var(--space-4)); }
+.manual-knowledge { padding: var(--card-pad) var(--card-pad) var(--card-pad) calc(var(--card-pad) + var(--space-4)); list-style: disc; }
+.manual-steps { list-style: decimal; }
 @media (max-width: 1023px) {
   .playbook-facts div, .manual-terms div { grid-template-columns: 1fr; gap: var(--space-1); }
 }
