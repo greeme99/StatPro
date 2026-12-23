@@ -231,9 +231,12 @@ def _wilson_proportion_ci(successes: int, trials: int, confidence_level: float =
 
 
 def gage_rr_crossed(
-    records: Sequence[MeasurementRecord], *, study_variation_multiplier: float = 6.0
+    records: Sequence[MeasurementRecord], *, study_variation_multiplier: float = 6.0, tolerance: float | None = None
 ) -> ResultBundle:
-    """Estimate crossed Gage R&R variance components for a balanced replicated study."""
+    """Estimate crossed Gage R&R variance components for a balanced replicated study.
+
+    With ``tolerance`` (USL - LSL) each component also gets its share of the tolerance
+    (%Tolerance, the precision-to-tolerance ratio used to accept metrology tools such as CD-SEMs)."""
 
     normalized = _normalize_records(records)
     multiplier = finite_values([study_variation_multiplier], "study_variation_multiplier")[0]
@@ -243,6 +246,10 @@ def gage_rr_crossed(
             "Study variation multiplier must be greater than zero.",
             "study_variation_multiplier",
         )
+
+    tolerance_value = None if tolerance is None else finite_values([tolerance], "tolerance")[0]
+    if tolerance_value is not None and tolerance_value <= 0.0:
+        raise AnalysisInputError("invalid_tolerance", "Tolerance (USL - LSL) must be greater than zero.", "tolerance")
 
     parts = sorted({record.part for record in normalized})
     operators = sorted({record.operator for record in normalized})
@@ -382,6 +389,7 @@ def gage_rr_crossed(
                 "study_variation_percent": (
                     standard_deviation / total_standard_deviation * 100.0
                 ),
+                **({"tolerance_percent": multiplier * standard_deviation / tolerance_value * 100.0} if tolerance_value is not None else {}),
             }
         )
     variance_rows[0]["variance_confidence_interval"] = _repeatability_variance_ci(
@@ -408,16 +416,19 @@ def gage_rr_crossed(
             "The number of distinct categories is unbounded because estimated total Gage R&R variation is zero."
         )
 
-    payload = {
+    payload: dict[str, object] = {
         "records": [asdict(record) for record in normalized],
         "study_variation_multiplier": multiplier,
     }
+    if tolerance_value is not None:
+        payload["tolerance"] = tolerance_value
     return ResultBundle(
         analysis_type="msa.gage_rr_crossed",
         engine_version=ENGINE_VERSION,
         input_digest=input_digest(payload),
         parameters={
             "study_variation_multiplier": multiplier,
+            **({"tolerance": tolerance_value} if tolerance_value is not None else {}),
             "variance_estimation": "balanced_crossed_anova_method_of_moments",
             "negative_variance_policy": "truncate_to_zero",
             "significance_level": 0.05,
@@ -458,6 +469,7 @@ def gage_rr_crossed(
             "negative_variance_policy": "truncate_to_zero",
             "number_of_distinct_categories": ndc,
             "number_of_distinct_categories_unbounded": ndc is None,
+            **({"gage_tolerance_percent": variance_rows[4]["tolerance_percent"]} if tolerance_value is not None else {}),
         },
         assumptions=(
             "Parts, operators, and their interaction are random effects representative of use.",

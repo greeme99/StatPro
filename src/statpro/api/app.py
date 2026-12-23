@@ -39,6 +39,7 @@ from statpro.analyses.doe import (
     fractional_factorial_2level,
     full_factorial_2level,
     optimize_full_factorial_desirability,
+    optimize_response_surface_desirability,
     plackett_burman_design,
     split_plot_factorial_2level,
 )
@@ -542,6 +543,10 @@ class LinearOlsRunRequest(ApiModel):
     alpha: float = Field(default=0.05, ge=0.001, le=0.5)
 
 
+class LinearOlsPredictionRunRequest(LinearOlsRunRequest):
+    prediction_points: list[dict[str, float]] | None = Field(default=None, max_length=20)
+
+
 class PolynomialOlsRunRequest(LinearOlsRunRequest):
     degree: StrictInt = Field(default=2, ge=2, le=3)
 
@@ -799,6 +804,19 @@ class FullFactorialOptimizerRunRequest(FullFactorialRunRequest):
     factor_constraints: dict[str, FactorConstraintRequest] = Field(default_factory=dict)
 
 
+class ResponseSurfaceOptimizerRunRequest(ApiModel):
+    run_id: RunId
+    design: Literal["box_behnken", "central_composite"]
+    factors: list[FactorRequest] = Field(min_length=2, max_length=6)
+    design_type: Literal["rotatable", "face_centered"] = "rotatable"
+    center_points: int | None = Field(default=None, ge=1)
+    replicates: int = Field(default=1, ge=1)
+    randomize: bool = True
+    seed: int = 0
+    objectives: list[ResponseObjectiveRequest] = Field(min_length=1, max_length=10)
+    factor_constraints: dict[str, FactorConstraintRequest] = Field(default_factory=dict)
+
+
 class MeasurementRequest(ApiModel):
     part: str
     operator: str
@@ -809,6 +827,10 @@ class GageRrRunRequest(ApiModel):
     run_id: RunId
     records: list[MeasurementRequest]
     study_variation_multiplier: float = 6.0
+
+
+class GageRrCrossedRunRequest(GageRrRunRequest):
+    tolerance: float | None = Field(default=None, gt=0)
 
 
 class GageRrRemlRunRequest(GageRrRunRequest):
@@ -3100,7 +3122,7 @@ def create_app(
         response_model=StoredRunResponse,
     )
     def run_linear_ols(
-        request: LinearOlsRunRequest, response: Response
+        request: LinearOlsPredictionRunRequest, response: Response
     ) -> StoredRunResponse:
         stored = _save_run(
             repository,
@@ -3110,6 +3132,7 @@ def create_app(
                 request.predictors,
                 response_name=request.response_name,
                 alpha=request.alpha,
+                prediction_points=request.prediction_points,
             ),
         )
         response.headers["ETag"] = f'"{stored.etag}"'
@@ -3671,6 +3694,32 @@ def create_app(
         return _response(stored)
 
     @app.post(
+        "/v1/analysis-runs/doe-response-surface-optimizer",
+        status_code=201,
+        response_model=StoredRunResponse,
+    )
+    def optimize_response_surface(
+        request: ResponseSurfaceOptimizerRunRequest, response: Response
+    ) -> StoredRunResponse:
+        stored = _save_run(
+            repository,
+            request.run_id,
+            optimize_response_surface_desirability(
+                [FactorDefinition(**factor.model_dump()) for factor in request.factors],
+                [ResponseObjective(**objective.model_dump()) for objective in request.objectives],
+                design_kind=request.design,
+                design_type=request.design_type,
+                center_points=request.center_points,
+                replicates=request.replicates,
+                randomize=request.randomize,
+                seed=request.seed,
+                factor_constraints={name: constraint.model_dump() for name, constraint in request.factor_constraints.items()},
+            ),
+        )
+        response.headers["ETag"] = f'"{stored.etag}"'
+        return _response(stored)
+
+    @app.post(
         "/v1/analysis-runs/doe-response-optimizer",
         status_code=201,
         response_model=StoredRunResponse,
@@ -3708,13 +3757,13 @@ def create_app(
         status_code=201,
         response_model=StoredRunResponse,
     )
-    def run_gage_rr(request: GageRrRunRequest, response: Response) -> StoredRunResponse:
+    def run_gage_rr(request: GageRrCrossedRunRequest, response: Response) -> StoredRunResponse:
         records = [MeasurementRecord(**record.model_dump()) for record in request.records]
         stored = _save_run(
             repository,
             request.run_id,
             gage_rr_crossed(
-                records, study_variation_multiplier=request.study_variation_multiplier
+                records, study_variation_multiplier=request.study_variation_multiplier, tolerance=request.tolerance
             ),
         )
         response.headers["ETag"] = f'"{stored.etag}"'
