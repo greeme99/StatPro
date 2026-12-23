@@ -1,4 +1,4 @@
-"""Playbook-03 and Playbook-04 quote results computed from the web demo datasets.
+"""Playbook-03, Playbook-04 and Playbook-05 quote results computed from the web demo datasets.
 
 These tests read the fixed demo values from web/src/demoData.ts and recompute
 the headline numbers with the engine, so the playbook text cannot drift from
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from statpro.analyses import capability, doe, spc
+from statpro.analyses import capability, doe, hypothesis, msa, power, regression, spc
 
 DEMO_DATA = Path(__file__).resolve().parents[1] / "web" / "src" / "demoData.ts"
 F = doe.FactorDefinition
@@ -105,3 +105,82 @@ def test_playbook_04_optimizer_and_surfaces():
     dissolve = [F("산농도", 1, 5), F("시간", 1, 5), F("온도", 70, 100)]
     anova = {row["source"]: row for row in doe.analyze_full_factorial_2level(dissolve, _column("doeDissolve"), center_points=3, randomize=False).to_dict()["tables"]["anova"]}
     assert anova["Lack of Fit"]["p_value"] == pytest.approx(0.033, abs=0.001)
+
+
+def test_playbook_05_measure_and_monitor():
+    gage = msa.gage_rr_crossed([msa.MeasurementRecord(part=p, operator=o, measurement=v) for p, o, v in _const("etchCdGage")], tolerance=6.0).to_dict()
+    shares = {row["source"]: row for row in gage["tables"]["variance_components"]}
+    assert shares["total_gage_rr"]["study_variation_percent"] == pytest.approx(26.6, abs=0.05)
+    assert shares["total_gage_rr"]["contribution_percent"] == pytest.approx(7.1, abs=0.05)
+    assert gage["diagnostics"]["gage_tolerance_percent"] == pytest.approx(17.6, abs=0.05)
+    assert gage["diagnostics"]["number_of_distinct_categories"] == 5
+
+    wafers = _const("etchCdWafer")
+    chart = spc.xbar_s(wafers).to_dict()["diagnostics"]
+    assert chart["standard_deviation_signal_indices"] == [22, 24]
+    assert chart["xbar_signal_indices"] == [20, 24]
+    values = [v for wafer in wafers for v in wafer]
+    whole = capability.normal_process_capability(values, lsl=42, usl=48, target=45).to_dict()["tables"]["indices"]
+    early = capability.normal_process_capability(values[:171], lsl=42, usl=48, target=45).to_dict()["tables"]["indices"]
+    assert (round(whole["cpk"], 2), round(whole["ppk"], 2)) == (1.86, 1.34)
+    assert (round(early["cpk"], 2), round(early["ppk"], 2)) == (1.97, 1.77)
+
+    rate = _const("etchRateMonitor")
+    assert spc.ewma_chart(rate, target=300, sigma=1.5).to_dict()["diagnostics"]["signal_indices"][0] == 31
+    assert spc.cusum_chart(rate, target=300, sigma=1.5).to_dict()["diagnostics"]["signal_indices"][0] == 31
+    assert spc.individuals_moving_range(rate).to_dict()["diagnostics"]["individual_signal_indices"] == []
+    particles = _const("etchParticles")
+    assert spc.u_chart(particles["defects"], particles["wafers"]).to_dict()["diagnostics"]["signal_indices"] == [16]
+
+
+def test_playbook_05_compare_chambers():
+    chambers = _const("etchChamberMatch")
+    anova = hypothesis.one_way_anova(chambers).to_dict()
+    assert anova["diagnostics"]["f_statistic"] == pytest.approx(20.04, abs=0.01)
+    pairs = {(row["group_a"], row["group_b"]): row for row in anova["tables"]["pairwise_comparisons"]["rows"]}
+    assert pairs[("CH-A", "CH-D")]["difference"] == pytest.approx(3.35, abs=0.01)
+    assert (round(pairs[("CH-A", "CH-D")]["confidence_interval_lower"], 2), round(pairs[("CH-A", "CH-D")]["confidence_interval_upper"], 2)) == (1.73, 4.97)
+    assert [key for key, row in pairs.items() if row["significant"]] == [("CH-A", "CH-D"), ("CH-B", "CH-D"), ("CH-C", "CH-D")]
+
+    tost = hypothesis.independent_tost_equivalence(chambers["CH-C"], chambers["CH-A"], lower_margin=-2, upper_margin=2).to_dict()["diagnostics"]
+    assert tost["equivalent"] and round(tost["confidence_interval_lower"], 2) == -0.85 and round(tost["confidence_interval_upper"], 2) == 1.11
+
+    uniformity = _const("etchUniformity")
+    paired = hypothesis.paired_t_test([row[0] for row in uniformity], [row[1] for row in uniformity]).to_dict()["diagnostics"]
+    assert (round(paired["difference"], 2), round(paired["t_statistic"], 2)) == (0.51, 12.85)
+
+    rework = _const("etchRework")
+    chi = hypothesis.chi_square_independence(list(rework), ["재작업", "양호"], [[v, 100 - v] for v in rework.values()]).to_dict()["diagnostics"]
+    assert (round(chi["chi_square"], 2), chi["degrees_of_freedom"], round(chi["p_value"], 3)) == (10.53, 3, 0.015)
+
+
+def test_playbook_05_predict_and_optimize():
+    hours = _const("etchRfHours")
+    fit = regression.linear_ols([row[1] for row in hours], {"RF시간": [row[0] for row in hours]}, response_name="식각률",
+                                prediction_points=[{"RF시간": 500}, {"RF시간": 560}, {"RF시간": 650}]).to_dict()
+    predictions = fit["tables"]["predictions"]["rows"]
+    assert (round(predictions[0]["predicted"], 2), round(predictions[0]["prediction_interval_lower"], 2)) == (297.08, 295.23)
+    assert round(predictions[1]["prediction_interval_lower"], 2) == 293.39
+    assert [row["extrapolated"] for row in predictions] == [False, False, True]
+
+    screen = _const("etchDoeScreen")
+    pb = doe.analyze_plackett_burman(
+        [F("소스파워", 400, 800), F("바이어스파워", 50, 150), F("압력", 5, 15), F("Cl2", 50, 150), F("HBr", 100, 200), F("O2", 2, 10), F("ESC온도", 40, 60)],
+        [row[-1] for row in screen], runs=12, randomize=False,
+    )
+    effects = _coefficients(pb)
+    assert effects["소스파워"]["effect"] == pytest.approx(43.78, abs=0.01)
+    assert effects["HBr"]["p_value"] > 0.05 and effects["ESC온도"]["p_value"] > 0.05
+
+    rsm = _const("etchDoeRsm")
+    factors = [F("바이어스파워", 80, 140), F("압력", 6, 12), F("O2", 3, 9)]
+    O = doe.ResponseObjective
+    best = doe.optimize_response_surface_desirability(factors, [
+        O("CD바이어스", [row[3] for row in rsm], "target", lower=-2, target=0, upper=2),
+        O("NU", [row[4] for row in rsm], "minimize", target=1.5, upper=4),
+        O("선택비", [row[5] for row in rsm], "maximize", lower=15, target=30),
+    ], design_kind="box_behnken", randomize=False).to_dict()
+    solution = best["tables"]["solution"][0]
+    assert solution["composite_desirability"] == pytest.approx(0.789, abs=0.002)
+    assert solution["actual"]["바이어스파워"] == pytest.approx(95, abs=0.5)
+    assert power.two_sample_mean_sample_size(difference=1.5, standard_deviation=1.5).to_dict()["diagnostics"]["sample_size_per_group"] == 16

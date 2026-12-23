@@ -49,9 +49,30 @@ export type MsaAnovaRow = {
 export type GageRrView = {
   study: { measurement_count: number; part_count: number; operator_count: number; replicates_per_cell: number; grand_mean: number };
   anova: MsaAnovaRow[];
-  components: Array<{ source: string; variance: number; study_variation: number; percent_contribution: number | null; percent_study_variation: number | null; variance_confidence_interval?: { confidence_level: number; lower: number; upper: number } }>;
+  components: Array<{ source: string; variance: number; study_variation: number; percent_contribution: number | null; percent_study_variation: number | null; percent_tolerance?: number | null; variance_confidence_interval?: { confidence_level: number; lower: number; upper: number } }>;
   ndc: number | null;
+  /** USL - LSL when the study was run against a tolerance (%Tolerance column). */
+  tolerance: number | null;
 };
+
+/** The engine names the shares contribution_percent / study_variation_percent / tolerance_percent;
+ * older stored runs and fixtures may use percent_*: read either. */
+function msaComponents(rows: unknown[]): GageRrView["components"] {
+  const pick = (row: Record<string, unknown>, ...keys: string[]) => {
+    for (const key of keys) if (typeof row[key] === "number") return row[key] as number;
+    return null;
+  };
+  return rows.map((raw) => {
+    const row = raw as Record<string, unknown>;
+    const tolerance = pick(row, "tolerance_percent", "percent_tolerance");
+    return {
+      ...(row as GageRrView["components"][number]),
+      percent_contribution: pick(row, "contribution_percent", "percent_contribution"),
+      percent_study_variation: pick(row, "study_variation_percent", "percent_study_variation"),
+      ...(tolerance !== null ? { percent_tolerance: tolerance } : {}),
+    };
+  });
+}
 
 export type NestedGageRrView = {
   study: { measurement_count: number; operator_count: number; parts_per_operator: number; replicates_per_part: number; grand_mean: number };
@@ -70,7 +91,7 @@ export function toNestedGageRrView(result: ResultBundle | undefined): NestedGage
       measurement_count: Number(study.measurement_count), operator_count: Number(study.operator_count),
       parts_per_operator: Number(study.parts_per_operator), replicates_per_part: Number(study.replicates_per_part), grand_mean: Number(study.grand_mean),
     },
-    anova: anova as NestedGageRrView["anova"], components: components as NestedGageRrView["components"],
+    anova: anova as NestedGageRrView["anova"], components: msaComponents(components),
   };
 }
 
@@ -142,8 +163,9 @@ export function toGageRrView(result: ResultBundle | undefined): GageRrView | nul
       grand_mean: Number(study.grand_mean),
     },
     anova: anova as GageRrView["anova"],
-    components: components as GageRrView["components"],
+    components: msaComponents(components),
     ndc: typeof result.diagnostics.number_of_distinct_categories === "number" ? result.diagnostics.number_of_distinct_categories : null,
+    tolerance: typeof result.parameters.tolerance === "number" ? result.parameters.tolerance : null,
   };
 }
 
@@ -721,6 +743,9 @@ export type DoeDesirabilityView = {
   responses: DoeResponseDesirability[];
   factorConstraints: Record<string, { lower: number; upper: number }>;
   globalOptimumProven: boolean;
+  /** "factorial" for the 2-level full factorial optimizer; the response-surface optimizer names its design. */
+  designKind: "factorial" | "box_behnken" | "central_composite";
+  modelFit: Array<{ response: string; r_squared: number | null; adjusted_r_squared: number | null; lack_of_fit_p_value: number | null }>;
 };
 
 export type DoeFractionalDesignRow = {
@@ -960,7 +985,7 @@ export function toDoeView(result: ResultBundle | undefined): DoeView | null {
 }
 
 export function toDoeDesirabilityView(result: ResultBundle | undefined): DoeDesirabilityView | null {
-  if (!result || result.analysis_type !== "doe.full_factorial_2level_desirability") return null;
+  if (!result || (result.analysis_type !== "doe.full_factorial_2level_desirability" && result.analysis_type !== "doe.response_surface_desirability")) return null;
   const solutions = result.tables.solution;
   const responses = result.tables.response_desirabilities;
   if (!Array.isArray(solutions) || solutions.length !== 1 || !Array.isArray(responses)) return null;
@@ -971,6 +996,8 @@ export function toDoeDesirabilityView(result: ResultBundle | undefined): DoeDesi
       ? result.parameters.factor_constraints as Record<string, { lower: number; upper: number }>
       : {},
     globalOptimumProven: result.diagnostics.global_optimum_proven === true,
+    designKind: result.diagnostics.design_kind === "box_behnken" || result.diagnostics.design_kind === "central_composite" ? result.diagnostics.design_kind : "factorial",
+    modelFit: Array.isArray(result.tables.model_fit) ? result.tables.model_fit as DoeDesirabilityView["modelFit"] : [],
   };
 }
 

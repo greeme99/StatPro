@@ -192,12 +192,39 @@ def independent_tost_equivalence(group_a: Sequence[float], group_b: Sequence[flo
     return ResultBundle(analysis_type="hypothesis.independent_tost_equivalence", engine_version=ENGINE_VERSION, input_digest=input_digest({"group_a": values_a, "group_b": values_b, "lower_margin": lower_margin, "upper_margin": upper_margin, "group_a_name": names[0], "group_b_name": names[1], "alpha": alpha}), parameters={"method": "welch_tost", "alpha": alpha, "confidence_level": 1 - 2 * alpha, "group_a_name": names[0], "group_b_name": names[1]}, tables={"test": {"columns": list(row), "rows": [row]}}, plots={}, diagnostics={**row, "degrees_of_freedom": degrees, "standard_error": standard_error}, assumptions=("Groups are independent and observations are continuous.", "Equivalence margins were defined before examining the data."), warnings=("Failure to reject a difference test does not establish equivalence; interpret both one-sided tests and the confidence interval.",), provenance=(NIST_TWO_SAMPLE_T_SOURCE,))
 
 
+def _anova_pairwise(normalized: dict[str, list[float]], means: dict[str, float], msw: float, dfw: int, alpha: float) -> list[dict[str, object]]:
+    """Every pair of groups with the pooled within-group variance and a Bonferroni-adjusted p
+    value and interval: which groups differ after a significant ANOVA (e.g. which chamber)."""
+    names = list(normalized)
+    pair_count = len(names) * (len(names) - 1) // 2
+    critical = _t_critical(alpha / pair_count, dfw) if msw > 0 else None
+    rows: list[dict[str, object]] = []
+    for left_index, left in enumerate(names):
+        for right in names[left_index + 1:]:
+            difference = means[left] - means[right]
+            standard_error = math.sqrt(msw * (1 / len(normalized[left]) + 1 / len(normalized[right])))
+            t_value = difference / standard_error if standard_error > 0 else None
+            raw_p = _two_sided_t_probability(t_value, dfw) if t_value is not None else None
+            adjusted = min(1.0, raw_p * pair_count) if raw_p is not None else None
+            margin = critical * standard_error if critical is not None else None
+            rows.append({
+                "group_a": left, "group_b": right, "difference": difference, "standard_error": standard_error,
+                "t_value": t_value, "adjusted_p_value": adjusted,
+                "confidence_interval_lower": difference - margin if margin is not None else None,
+                "confidence_interval_upper": difference + margin if margin is not None else None,
+                "significant": adjusted is not None and adjusted <= alpha,
+            })
+    return rows
+
+
 def one_way_anova(groups: dict[str, Sequence[float]], *, alpha: float = 0.05) -> ResultBundle:
     if len(groups) < 2 or not 0.001 <= alpha <= 0.5: raise AnalysisInputError("invalid_anova_input", "ANOVA needs two or more groups and valid alpha.", "groups")
     normalized = {name: finite_values(values, f"groups.{name}") for name, values in groups.items()}
     if any(not name.strip() or len(values) < 2 for name, values in normalized.items()): raise AnalysisInputError("insufficient_observations", "Each group needs a name and at least two observations.", "groups")
     all_values = [value for values in normalized.values() for value in values]; grand = fmean(all_values); means = {name: fmean(values) for name, values in normalized.items()}; between = sum(len(normalized[name]) * (mean-grand)**2 for name, mean in means.items()); within = sum(sum((value-means[name])**2 for value in values) for name, values in normalized.items()); dfb, dfw = len(normalized)-1, len(all_values)-len(normalized); msb, msw = between/dfb, within/dfw; statistic = msb/msw if msw else None; p = f_survival(statistic, dfb, dfw); eta = between/(between+within) if between+within else None
-    return ResultBundle(analysis_type="hypothesis.one_way_anova", engine_version=ENGINE_VERSION, input_digest=input_digest({"groups": normalized,"alpha":alpha}), parameters={"method":"one_way_anova","alpha":alpha}, tables={"anova":{"columns":["source","df","sum_squares","mean_square","f_value","p_value"],"rows":[{"source":"Between groups","df":dfb,"sum_squares":between,"mean_square":msb,"f_value":statistic,"p_value":p},{"source":"Within groups","df":dfw,"sum_squares":within,"mean_square":msw,"f_value":None,"p_value":None}]},"group_summary":{"columns":["group","n","mean"],"rows":[{"group":name,"n":len(values),"mean":means[name]} for name,values in normalized.items()]}},plots={},diagnostics={"f_statistic":statistic,"p_value":p,"eta_squared":eta,"reject_equal_means":p <= alpha if p is not None else False},assumptions=("Groups are independent with approximately equal within-group variance.",),warnings=("A significant omnibus ANOVA does not identify which groups differ; use a separately validated post-hoc method.",),provenance=(NIST_TWO_SAMPLE_T_SOURCE,))
+    pairwise = _anova_pairwise(normalized, means, msw, dfw, alpha)
+    summary = [{"group": name, "n": len(values), "mean": means[name], "standard_deviation": math.sqrt(_sample_variance(values, means[name]))} for name, values in normalized.items()]
+    return ResultBundle(analysis_type="hypothesis.one_way_anova", engine_version=ENGINE_VERSION, input_digest=input_digest({"groups": normalized,"alpha":alpha}), parameters={"method":"one_way_anova","alpha":alpha,"pairwise_method":"bonferroni_pooled_t"}, tables={"anova":{"columns":["source","df","sum_squares","mean_square","f_value","p_value"],"rows":[{"source":"Between groups","df":dfb,"sum_squares":between,"mean_square":msb,"f_value":statistic,"p_value":p},{"source":"Within groups","df":dfw,"sum_squares":within,"mean_square":msw,"f_value":None,"p_value":None}]},"group_summary":{"columns":["group","n","mean","standard_deviation"],"rows":summary},"pairwise_comparisons":{"columns":["group_a","group_b","difference","standard_error","t_value","adjusted_p_value","confidence_interval_lower","confidence_interval_upper","significant"],"rows":pairwise}},plots={},diagnostics={"f_statistic":statistic,"p_value":p,"eta_squared":eta,"reject_equal_means":p <= alpha if p is not None else False,"pairwise_comparison_count":len(pairwise),"significant_pair_count":sum(1 for row in pairwise if row["significant"])},assumptions=("Groups are independent with approximately equal within-group variance.","Pairwise comparisons use the pooled within-group variance with a Bonferroni adjustment over all pairs."),warnings=("Read the pairwise comparisons only after a significant omnibus ANOVA; Bonferroni is conservative when there are many groups.",),provenance=(NIST_TWO_SAMPLE_T_SOURCE,))
 
 
 def chi_square_independence(rows: Sequence[str], columns: Sequence[str], counts: Sequence[Sequence[int]], *, alpha: float = 0.05) -> ResultBundle:

@@ -22,6 +22,7 @@ const labels: Record<string, string> = {
   "doe.full_factorial_2level": "2수준 완전요인 DOE",
   "doe.full_factorial_2level_analysis": "2수준 완전요인 DOE 분석",
   "doe.full_factorial_2level_desirability": "DOE 다중 응답 최적화",
+  "doe.response_surface_desirability": "반응표면 다중 응답 최적화",
   "doe.fractional_factorial_2level": "2수준 일부요인 DOE",
   "doe.fractional_factorial_2level_analysis": "2수준 일부요인 DOE 분석",
   "doe.central_composite": "중앙합성 반응표면 DOE",

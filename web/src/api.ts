@@ -599,7 +599,7 @@ export function createOneSampleTRun(payload: { run_id: string; values: number[];
 export function createOneSampleProportionRun(payload: { run_id: string; defects: number; opportunities: number; target: number; alpha: number }): Promise<StoredRun> { return request("/v1/analysis-runs/one-sample-proportion", { method: "POST", body: JSON.stringify(payload) }); }
 export function createTwoSampleProportionRun(payload: { run_id: string; defects_a: number; opportunities_a: number; defects_b: number; opportunities_b: number; alpha: number }): Promise<StoredRun> { return request("/v1/analysis-runs/two-sample-proportion", { method: "POST", body: JSON.stringify(payload) }); }
 
-export function createLinearOlsRun(payload: { run_id: string; response: number[]; predictors: Record<string, number[]>; response_name: string; alpha: number }): Promise<StoredRun> {
+export function createLinearOlsRun(payload: { run_id: string; response: number[]; predictors: Record<string, number[]>; response_name: string; alpha: number; prediction_points?: Record<string, number>[] }): Promise<StoredRun> {
   return request("/v1/analysis-runs/regression-linear-ols", { method: "POST", body: JSON.stringify(payload) });
 }
 export function createPolynomialOlsRun(payload: { run_id: string; response: number[]; predictors: Record<string, number[]>; response_name: string; degree: 2 | 3; alpha: number }): Promise<StoredRun> {
@@ -646,6 +646,7 @@ export function createGageRrRun(payload: {
   run_id: string;
   records: Array<{ part: string; operator: string; measurement: number }>;
   study_variation_multiplier: number;
+  tolerance?: number;
 }): Promise<StoredRun> {
   return request("/v1/analysis-runs/gage-rr-crossed", {
     method: "POST",
@@ -910,6 +911,20 @@ export type DoeResponseObjectivePayload = {
   weight: number;
   importance: number;
 };
+
+export function createDoeResponseSurfaceOptimizerRun(payload: {
+  run_id: string;
+  design: "box_behnken" | "central_composite";
+  design_type: "rotatable" | "face_centered";
+  factors: Array<{ name: string; low: number; high: number }>;
+  objectives: DoeResponseObjectivePayload[];
+  center_points?: number;
+  randomize: boolean;
+  seed: number;
+  factor_constraints: Record<string, { lower: number; upper: number }>;
+}): Promise<StoredRun> {
+  return request("/v1/analysis-runs/doe-response-surface-optimizer", { method: "POST", body: JSON.stringify(payload) });
+}
 
 export function createDoeResponseOptimizerRun(payload: {
   run_id: string;

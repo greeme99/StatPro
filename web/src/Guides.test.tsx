@@ -41,8 +41,15 @@ describe("playbook registry", () => {
     }
   });
 
-  it("offers thirty-six demo worksheets", () => {
-    expect(demoWorksheets).toHaveLength(36);
+  it("offers forty-seven demo worksheets", () => {
+    expect(demoWorksheets).toHaveLength(47);
+  });
+
+  it("lays out the Playbook-05 etch-line datasets for their StatPro screens", () => {
+    const rows = (key: string) => (findDemoWorksheet(key)?.csv.trim().split("\n").length ?? 1) - 1;
+    expect([rows("etch-cd-gage"), rows("etch-cd-wafer"), rows("etch-rate-monitor"), rows("etch-particles"), rows("etch-chamber-match")]).toEqual([60, 225, 40, 25, 40]);
+    expect([rows("etch-uniformity"), rows("etch-rework"), rows("etch-defect-pareto"), rows("etch-rf-hours"), rows("etch-doe-screen"), rows("etch-doe-rsm")]).toEqual([12, 400, 7, 30, 12, 15]);
+    expect(findDemoWorksheet("etch-cd-wafer")?.csv.split("\n")[0]).toBe("웨이퍼,사이트,CD(nm)");
   });
 
   it("lays out the Playbook-04 DOE datasets in StatPro run order", () => {
@@ -70,8 +77,8 @@ describe("playbook registry", () => {
     }
   });
 
-  it("lists Playbook-01 to Playbook-04 with their own scenario ids", () => {
-    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02", "Playbook-03", "Playbook-04"]);
+  it("lists Playbook-01 to Playbook-05 with their own scenario ids", () => {
+    expect(playbooks.map((playbook) => playbook.code)).toEqual(["Playbook-01", "Playbook-02", "Playbook-03", "Playbook-04", "Playbook-05"]);
     const ids = playbooks.flatMap((playbook) => playbook.chapters.flatMap((chapter) => chapter.scenarios.map((scenario) => scenario.id)));
     expect(new Set(ids).size).toBe(ids.length);
   });

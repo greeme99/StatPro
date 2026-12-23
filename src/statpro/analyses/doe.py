@@ -4318,6 +4318,189 @@ def optimize_full_factorial_desirability(
     )
 
 
+def optimize_response_surface_desirability(
+    factors: Sequence[FactorDefinition],
+    objectives: Sequence[ResponseObjective],
+    *,
+    design_kind: str,
+    design_type: str = "rotatable",
+    center_points: int | None = None,
+    replicates: int = 1,
+    randomize: bool = True,
+    seed: int = 0,
+    factor_constraints: Mapping[str, Mapping[str, float]] | None = None,
+) -> ResultBundle:
+    """Fit a full quadratic model to every response of one Box-Behnken or central composite
+    design and maximize composite desirability inside the factorial cube (coded -1..1).
+
+    This is the response-surface counterpart of optimize_full_factorial_desirability, for
+    recipes where several responses (e.g. etch CD bias, uniformity and selectivity) trade off
+    along curved surfaces."""
+
+    if design_kind == "box_behnken":
+        design = box_behnken_design(factors, center_points=center_points, replicates=replicates, randomize=randomize, seed=seed)
+        analyze = lambda values, name: analyze_box_behnken(  # noqa: E731
+            factors, values, response_name=name, center_points=center_points, replicates=replicates, randomize=randomize, seed=seed
+        )
+        design_label = "Box-Behnken"
+    elif design_kind == "central_composite":
+        ccd_centers = center_points if center_points is not None else 5
+        design = central_composite_design(factors, design_type=design_type, center_points=ccd_centers, replicates=replicates, randomize=randomize, seed=seed)
+        analyze = lambda values, name: analyze_central_composite(  # noqa: E731
+            factors, values, response_name=name, design_type=design_type, center_points=ccd_centers, replicates=replicates, randomize=randomize, seed=seed
+        )
+        design_label = "central composite"
+    else:
+        raise AnalysisInputError("invalid_design_kind", "Design must be box_behnken or central_composite.", "design")
+    factor_parameters = design.parameters["factors"]
+    factor_names = [str(factor["name"]) for factor in factor_parameters]
+    normalized_constraints, coded_bounds = _normalize_factor_constraints(factor_constraints or {}, factor_parameters)
+    normalized_objectives = _normalize_response_objectives(objectives)
+
+    models: list[dict[str, object]] = []
+    fitted: list[dict[str, float]] = []
+    fit_quality: list[dict[str, object]] = []
+    for objective in normalized_objectives:
+        analysis = analyze(objective["responses"], objective["name"])
+        coefficients = {str(row["term"]): float(row["coefficient"]) for row in analysis.tables["coefficients"]}
+        fitted.append(coefficients)
+        models.append({
+            "response": objective["name"],
+            "intercept": coefficients["Constant"],
+            "coefficients": [{"term": term, "coefficient": value} for term, value in coefficients.items() if term != "Constant"],
+        })
+        lack_of_fit = next((row for row in analysis.tables["anova"] if row.get("source") == "Lack of Fit"), None)
+        fit_quality.append({
+            "response": objective["name"],
+            "r_squared": analysis.diagnostics.get("r_squared"),
+            "adjusted_r_squared": analysis.diagnostics.get("adjusted_r_squared"),
+            "lack_of_fit_p_value": lack_of_fit.get("p_value") if lack_of_fit else None,
+        })
+
+    def predict(coded: Mapping[str, float], coefficients: Mapping[str, float]) -> float:
+        value = coefficients["Constant"]
+        for name in factor_names:
+            value += coefficients[name] * coded[name] + coefficients[f"{name}^2"] * coded[name] ** 2
+        for left, right in combinations(factor_names, 2):
+            value += coefficients[f"{left}*{right}"] * coded[left] * coded[right]
+        return value
+
+    evaluation_count = 0
+
+    def score(coded: Mapping[str, float]) -> dict[str, object]:
+        nonlocal evaluation_count
+        evaluation_count += 1
+        response_rows: list[dict[str, object]] = []
+        desirabilities: list[float] = []
+        importances: list[float] = []
+        for objective, coefficients in zip(normalized_objectives, fitted, strict=True):
+            prediction = predict(coded, coefficients)
+            desirability = individual_desirability(
+                prediction, goal=objective["goal"], lower=objective["lower"], target=objective["target"],
+                upper=objective["upper"], weight=objective["weight"],
+            )
+            desirabilities.append(desirability)
+            importances.append(objective["importance"])
+            response_rows.append({
+                "response": objective["name"], "goal": objective["goal"], "prediction": prediction,
+                "desirability": desirability, "lower": objective["lower"], "target": objective["target"],
+                "upper": objective["upper"], "weight": objective["weight"], "importance": objective["importance"],
+            })
+        return {
+            "coded": dict(coded),
+            "actual": _coded_to_actual(coded, factor_parameters),
+            "composite_desirability": composite_desirability(desirabilities, importances),
+            "responses": response_rows,
+        }
+
+    # a coarse grid over the (constrained) cube, then pattern search from the best grid points:
+    # curved surfaces often peak inside the region, where corner starts alone can miss it
+    levels = 5 if len(factor_names) <= 4 else 3
+    grid = [
+        dict(zip(factor_names, values, strict=True))
+        for values in product(*(
+            tuple(coded_bounds[name][0] + (coded_bounds[name][1] - coded_bounds[name][0]) * step / (levels - 1) for step in range(levels))
+            for name in factor_names
+        ))
+    ]
+    grid_scores = sorted(
+        (score(candidate) for candidate in grid),
+        key=lambda row: (-float(row["composite_desirability"]), tuple(float(row["coded"][name]) for name in factor_names)),
+    )
+    start_scores = grid_scores[:12]
+    local_solutions = [_pattern_search_desirability(start, factor_names, score, coded_bounds) for start in start_scores]
+    best = max(
+        local_solutions,
+        key=lambda row: (float(row["composite_desirability"]), -sum(abs(float(row["coded"][name])) for name in factor_names)),
+    )
+    solution = {
+        "solution": 1,
+        "actual": best["actual"],
+        "coded": best["coded"],
+        "composite_desirability": best["composite_desirability"],
+        "candidate_evaluations": evaluation_count,
+        "search_method": "grid_then_multistart_pattern",
+    }
+    warnings = [
+        "The grid and multistart pattern search is deterministic but does not prove a global optimum.",
+        "Response optimization uses fitted quadratic means; check each model's fit and lack of fit, then run confirmation wafers or units at the proposed setting.",
+        "The search stays inside the factorial cube (coded -1 to 1); axial points outside it are not searched.",
+    ]
+    if float(best["composite_desirability"]) == 0.0:
+        warnings.append("Every retained search solution has zero composite desirability because at least one response is outside its acceptable bounds.")
+    payload = {
+        **design.parameters,
+        "design_kind": design_kind,
+        "objectives": normalized_objectives,
+        "factor_constraints": normalized_constraints,
+    }
+    return ResultBundle(
+        analysis_type="doe.response_surface_desirability",
+        engine_version=ENGINE_VERSION,
+        input_digest=input_digest(payload),
+        parameters=payload,
+        tables={
+            "solution": [solution],
+            "response_desirabilities": best["responses"],
+            "models": models,
+            "model_fit": fit_quality,
+        },
+        plots={
+            "desirability": {
+                "responses": [row["response"] for row in best["responses"]],
+                "individual": [row["desirability"] for row in best["responses"]],
+                "composite": best["composite_desirability"],
+            }
+        },
+        diagnostics={
+            "design_kind": design_kind,
+            "run_count": len(design.tables["design"]),
+            "response_count": len(normalized_objectives),
+            "coefficient_count_per_response": 1 + 2 * len(factor_names) + len(factor_names) * (len(factor_names) - 1) // 2,
+            "grid_point_count": len(grid),
+            "constrained_factor_count": len(normalized_constraints),
+            "search_start_count": len(start_scores),
+            "candidate_evaluations": evaluation_count,
+            "search_tolerance": 1e-6,
+            "global_optimum_proven": False,
+        },
+        assumptions=(
+            "Every response vector corresponds one-for-one to the same generated design run order.",
+            f"Each response uses the full quadratic model of the {design_label} design (linear, two-factor interaction and square terms).",
+            "Individual desirabilities use one shared shape weight on both sides of a target objective.",
+            "Composite desirability is the importance-weighted geometric mean of individual desirabilities.",
+            "Search is restricted to the factorial cube and to any factor constraints in actual engineering units.",
+        ),
+        warnings=tuple(warnings),
+        provenance=(
+            NIST_DOE_MODEL_SOURCE,
+            NIST_DESIRABILITY_SOURCE,
+            MINITAB_RESPONSE_OPTIMIZER_SOURCE,
+            *((NIST_CONSTRAINED_OPTIMIZATION_SOURCE, MINITAB_RESPONSE_OPTIMIZER_CONSTRAINT_SOURCE) if normalized_constraints else ()),
+        ),
+    )
+
+
 def _normalize_factor_constraints(
     constraints: Mapping[str, Mapping[str, float]],
     factors: Sequence[Mapping[str, object]],

@@ -643,14 +643,57 @@ def validate_ols(
     )
 
 
+def _linear_predictions(
+    points: Sequence[Mapping[str, float]] | None,
+    names: list[str],
+    observed: Mapping[str, list[float]],
+    coefficients: list[float],
+    inverse: list[list[float]],
+    residual_ms: float,
+    t_critical: float,
+) -> list[dict[str, float | bool]]:
+    """Fitted mean, its confidence interval and a prediction interval at new predictor values."""
+    if not points:
+        return []
+    if len(points) > 20:
+        raise AnalysisInputError("too_many_prediction_points", "At most 20 prediction points are supported.", "prediction_points")
+    rows: list[dict[str, float | bool]] = []
+    for index, point in enumerate(points):
+        if set(point) != set(names):
+            raise AnalysisInputError("prediction_point_mismatch", "Each prediction point needs a value for every predictor and nothing else.", f"prediction_points.{index}")
+        x_values = {name: finite_values([point[name]], f"prediction_points.{index}.{name}")[0] for name in names}
+        vector = [1.0, *(x_values[name] for name in names)]
+        size = len(vector)
+        predicted = sum(value * coefficient for value, coefficient in zip(vector, coefficients, strict=True))
+        quadratic = sum(vector[left] * inverse[left][right] * vector[right] for left in range(size) for right in range(size))
+        mean_se = math.sqrt(max(0.0, residual_ms * quadratic))
+        single_se = math.sqrt(max(0.0, residual_ms * (1.0 + quadratic)))
+        rows.append({
+            **x_values,
+            "predicted": predicted,
+            "standard_error": mean_se,
+            "confidence_interval_lower": predicted - t_critical * mean_se,
+            "confidence_interval_upper": predicted + t_critical * mean_se,
+            "prediction_interval_lower": predicted - t_critical * single_se,
+            "prediction_interval_upper": predicted + t_critical * single_se,
+            "extrapolated": any(not min(observed[name]) <= x_values[name] <= max(observed[name]) for name in names),
+        })
+    return rows
+
+
 def linear_ols(
     response: Sequence[float],
     predictors: Mapping[str, Sequence[float]],
     *,
     response_name: str = "Response",
     alpha: float = 0.05,
+    prediction_points: Sequence[Mapping[str, float]] | None = None,
 ) -> ResultBundle:
     """Fit an intercept-inclusive multiple linear OLS model.
+
+    ``prediction_points`` (up to 20) are new predictor settings: each gets the fitted mean with
+    its confidence interval and a prediction interval for one new observation, for questions
+    such as "what will the etch rate be after 400 RF hours?".
 
     Weighted, robust, logistic, and automatic-selection models are separate
     methods and are not silently substituted here.
@@ -730,6 +773,7 @@ def linear_ols(
     )
     t_critical = _two_sided_t_critical(normalized_alpha, residual_df)
     collinearity_rows = _collinearity_rows(normalized_predictors)
+    prediction_rows = _linear_predictions(prediction_points, predictor_names, normalized_predictors, coefficients, inverse, residual_ms, t_critical)
 
     terms = ["Intercept", *predictor_names]
     coefficient_rows: list[dict[str, float | str | bool | None]] = []
@@ -788,10 +832,16 @@ def linear_ols(
         warnings.append("Residual normality diagnostic rejected the normal-error approximation; treat coefficient and model p-values cautiously.")
     if assumption_diagnostics["reject_constant_variance"]:
         warnings.append("Breusch-Pagan residual diagnostic rejected constant variance; review variance structure and consider an appropriate alternative model.")
+    if any(row["extrapolated"] for row in prediction_rows):
+        warnings.append("At least one prediction point lies outside the observed predictor range; the fitted line may not hold there.")
+    digest_input: dict[str, object] = {"response": values, "predictors": normalized_predictors, "response_name": normalized_name, "alpha": normalized_alpha}
+    if prediction_rows:
+        digest_input["prediction_points"] = [{name: row[name] for name in predictor_names} for row in prediction_rows]
+    extra_tables = {"predictions": {"columns": [*predictor_names, "predicted", "standard_error", "confidence_interval_lower", "confidence_interval_upper", "prediction_interval_lower", "prediction_interval_upper", "extrapolated"], "rows": prediction_rows}} if prediction_rows else {}
     return ResultBundle(
         analysis_type="regression.linear_ols",
         engine_version=ENGINE_VERSION,
-        input_digest=input_digest({"response": values, "predictors": normalized_predictors, "response_name": normalized_name, "alpha": normalized_alpha}),
+        input_digest=input_digest(digest_input),
         parameters={"response_name": normalized_name, "predictor_names": predictor_names, "alpha": normalized_alpha, "sample_size": sample_size, "parameter_count": parameter_count, "intercept": True},
         tables={
             "coefficients": {"columns": ["term", "coefficient", "standard_error", "t_value", "p_value", "significant"], "rows": coefficient_rows},
@@ -802,6 +852,7 @@ def linear_ols(
             ]},
             "fitted_values": {"columns": ["observation", "actual", "fitted", "residual", "leverage", "prediction_interval_lower", "prediction_interval_upper", "standardized_residual", "studentized_residual", "cooks_distance", "dffits"], "rows": fitted_rows},
             "collinearity": {"columns": ["term", "vif", "tolerance"], "rows": collinearity_rows},
+            **extra_tables,
         },
         plots={},
         diagnostics={"r_squared": r_squared, "adjusted_r_squared": adjusted_r_squared, "residual_standard_error": math.sqrt(residual_ms), "residual_degrees_of_freedom": residual_df, "model_f_statistic": model_f, "model_p_value": model_p, "prediction_interval_confidence": 1.0 - normalized_alpha, "maximum_vif": maximum_vif, "influence_thresholds": influence_thresholds, **assumption_diagnostics},
