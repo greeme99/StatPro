@@ -2,21 +2,47 @@
 
 전자 제조 현장의 제조·품질·연구개발 업무를 위한 로컬 우선 통계 분석 플랫폼입니다. 데이터, 분석 실행, 시각화, 결과 보고서, FMEA 조치와 승인 근거를 하나의 재현 가능한 작업 흐름으로 연결합니다.
 
+## 배포 환경
+
+| 구분 | 주소·구성 | 비고 |
+| --- | --- | --- |
+| 웹 UI | <https://statpro-mkax.vercel.app> | Vercel, `main` 병합 시 자동 배포 |
+| API | Render 웹 서비스 `StatPro-api` (Singapore) | 무료 플랜, `main` 커밋 시 자동 배포 |
+| 저장소 | API 컨테이너의 `/tmp/statpro-data` | 무료 플랜이라 재시작·재배포 때 저장 데이터가 초기화됨. 영구 디스크 전환은 PR #11에서 보류 중 |
+
+무료 플랜 API는 한동안 요청이 없으면 잠들기 때문에, 첫 분석 실행은 30~60초 걸릴 수 있습니다. 로그인 화면에 안내된 개발·테스트 계정은 데모 확인용이며 운영 데이터에는 사용하지 마십시오.
+
 ## 현재 제품 기준선
 
-- **실험계획법(DOE)**: 완전·일부 요인, 자동 생성식, 블록·foldover, Box–Behnken·중심합성·Plackett–Burman, 반응 분석, 제약 다중응답 최적화
+- **실험계획법(DOE)**: 완전·일부 요인, 자동 생성식, 블록·foldover, Box–Behnken·중심합성·Plackett–Burman, 반응 분석, 제약 다중응답 최적화(2수준 요인설계와 Box–Behnken·중심합성 2차 반응표면 모두 지원)
 - **통계적 공정관리(SPC)**: I-MR, Xbar-R, Xbar-S, EWMA, CUSUM, p/np/c/u, Laney P′/U′, 희귀사건 G/T, 정규·경험적 비정규 공정능력
-- **측정시스템분석(MSA)**: 균형 교차·중첩 Gage R&R(비풀링 ANOVA F·p 판정, 반복성 분산의 정확 95% 신뢰구간), Attribute Agreement, Gage 편의·선형성
+- **측정시스템분석(MSA)**: 균형 교차·중첩 Gage R&R(비풀링 ANOVA F·p 판정, 반복성 분산의 정확 95% 신뢰구간, 공차 입력 시 % Tolerance), Attribute Agreement, Gage 편의·선형성
 - **고장 형태 및 영향 분석(FMEA)**: 불변 개정, AIAG/VDA 7단계, 조치·재평가·검토·승인, 외부 Action Priority 정책, PFMEA–Control Plan 추적, SPC/MSA Run 연결
 - **데이터·실행 관리**: UTF-8 CSV, 값 전용 XLSX, 평면 scalar Parquet, 지정 SQLite 일반 테이블 및 승인된 PostgreSQL 프로필의 고정 테이블 Dataset snapshot, 필터·정렬·열 선택·열 이름 변경·선택형 사칙연산 파생 열·단일 키 내부 조인·현재 revision CSV 내보내기를 갖춘 Worksheet, Analysis Run, ETag/낙관적 동시성, cursor paging, ResultBundle
-
-승인된 PostgreSQL 가져오기는 `statpro-api --external-sql-profiles profiles.json`으로 시작합니다. 프로필은 `profile_id`, `host`, `port`, `database`, `user`, `credential_target`, `allowed_schema`, `allowed_table`과 선택 제한값만 포함하는 JSON 배열이며 암호 필드는 거부됩니다. 암호는 Windows Credential Manager의 Generic Credential(`credential_target`)에서만 읽고, API는 해당 프로필의 고정 테이블에 대한 제한된 `SELECT *`만 실행합니다. 실제 서버·TLS 인증서·읽기 전용 계정 검증은 각 운영 환경에서 별도로 수행해야 합니다.
-- **기초 분석·검정력·결과 출력**: 단일/대응/독립 표본 t-검정, 단일/두 표본 비율 검정, 분산분석(One-way ANOVA), Jarque–Bera 정규성 진단과 다중 예측변수 OLS 선형회귀 및 음이항(Negative Binomial)·정규화(Ridge/Lasso/ElasticNet) 회귀, 잔차 가정 진단을 지원합니다. 단일/대응/독립 평균 및 비율 비교, 일원 분산분석에 대한 사전 검정력·표본수 계획을 인라인으로 제공하며, 모든 Analysis Run의 읽기 전용 인쇄 보고서·JSON·CSV·Excel 호환 표를 제공합니다. OLS는 엔진이 산출한 적합값·잔차가 모두 있을 때 잔차–적합값 PNG·SVG와 전용 인쇄 보고서를 추가로 제공합니다.
+- **기초 분석·검정력·결과 출력**: 단일/대응/독립 표본 t-검정(작업표 집단이 3개 이상이면 비교할 두 집단 선택), 등가성 검정(TOST), 단일/두 표본 비율 검정, 카이제곱 독립성 검정(행·열 각 2~10개 분할표, 작업표 두 범주 열 자동 집계), 비모수 검정, 분산분석(One-way ANOVA, 본페로니 보정 쌍별 평균 비교), Jarque–Bera 정규성 진단과 새 X 조건의 예측값·95% 예측구간을 내는 다중 예측변수 OLS 선형회귀 및 음이항(Negative Binomial)·정규화(Ridge/Lasso/ElasticNet) 회귀, 잔차 가정 진단을 지원합니다. 단일/대응/독립 평균 및 비율 비교, 일원 분산분석에 대한 사전 검정력·표본수 계획을 인라인으로 제공하며, 모든 Analysis Run의 읽기 전용 인쇄 보고서·JSON·CSV·Excel 호환 표를 제공합니다. OLS는 엔진이 산출한 적합값·잔차가 모두 있을 때 잔차–적합값 PNG·SVG와 전용 인쇄 보고서를 추가로 제공합니다.
 - **품질 도구와 DMAIC 연결**: 체크 시트, 일반 파레토, 특성요인도, 홈 기반 DMAIC 작업 흐름과 학습 리소스
 - **품질 대시보드**: 저장된 ResultBundle의 수치 경로를 불변 지표 스냅샷으로 연결하고 상태·담당·검토 주기·원본 Run 증거를 함께 표시
 - **결함 분석**: 체크 시트 개정 근거 또는 수동 입력에서 범주별 결함·검사 기회·단위 손실·심각도를 기록하고 DPMO·손실·위험 우선순위를 불변 개정으로 보존
 - **AI Copilot**: 오른쪽 보이기·감추기 대화 패널에서 현재 작업공간과 저장된 분석 실행·DMAIC 프로젝트 근거를 읽고, 검토된 Rulebase로 추천 도구·메뉴 경로·체크리스트·업무절차를 우선 안내. 대화에서 선택한 Workflow는 현재 단계 완료와 작업공간 이동으로 이어지며, 설정·결과·프로젝트 문서는 사용자가 해당 작업공간에서 별도로 저장함
 - **분석 선택 도우미**: 판단 목적, 데이터 유형, 표본·기회 구조를 단계적으로 선택해 현재 실행 가능한 SPC·DOE·FMEA·DMAIC 작업공간과 필수 입력·사전 점검 항목을 제안
+- **플레이북·사용설명서**: 상단 메뉴에서 업무 사례별 플레이북(`/playbooks`)과 화면별 사용설명서(`/manual`)를 따로 엽니다. 아래 [플레이북과 데모 데이터](#플레이북과-데모-데이터) 참고
+
+승인된 PostgreSQL 가져오기는 `statpro-api --external-sql-profiles profiles.json`으로 시작합니다. 프로필은 `profile_id`, `host`, `port`, `database`, `user`, `credential_target`, `allowed_schema`, `allowed_table`과 선택 제한값만 포함하는 JSON 배열이며 암호 필드는 거부됩니다. 암호는 Windows Credential Manager의 Generic Credential(`credential_target`)에서만 읽고, API는 해당 프로필의 고정 테이블에 대한 제한된 `SELECT *`만 실행합니다. 실제 서버·TLS 인증서·읽기 전용 계정 검증은 각 운영 환경에서 별도로 수행해야 합니다.
+
+## 플레이북과 데모 데이터
+
+플레이북은 "질문 → 화면(메뉴 경로) → 데모 데이터 → 결과 → 의미 → 판단" 순서로 현장 사례를 따라 하는 실습 안내서입니다. 결과 수치는 데모 데이터를 실제 엔진으로 계산한 값이며, `tests/test_playbook_demo_results.py`가 같은 계산을 다시 해서 문서와 엔진이 어긋나지 않게 고정합니다.
+
+| 코드 | 제목 | 사례 수 | 특징 |
+| --- | --- | --- | --- |
+| Playbook-01 | 현장 품질개선 플레이북 | 18 | DMAIC 단계별 측정·분석·개선·관리 |
+| Playbook-02 | 현장 기초통계 활용 플레이북 | 10 | 수입검사·라인·교대 비교, 상관, 표본수 |
+| Playbook-03 | 미니탭·SPSS 주요 기능과 업종별 SPC 플레이북 | 13 | 미니탭·SPSS 메뉴 대응표 23행, 사출·SMT·코팅·양조 등 |
+| Playbook-04 | DOE 사용법과 업종별 실험 사례 플레이북 | 12 | 요인·선별·반응표면·최적화, 대응표 11행 |
+| Playbook-05 | 반도체 에칭 라인 비즈니스·오퍼레이션 플레이북 | 15 | CD-SEM 계측 승인, 챔버 매칭, PM 주기, 레시피 최적화, PFMEA·비용 |
+
+- **사용설명서**: 12개 영역 23개 주제로 화면별 사용법·용어·통계 지식을 정리했습니다(용어집 `/manual/glossary`).
+- **데모 데이터셋 47종**: `작업표 및 데이터 → 분석별 데모 데이터`에서 불러오거나, 플레이북의 '작업표로 열기'·CSV 내려받기로 엽니다. 정의는 `web/src/demoData.ts`에 있습니다.
 
 제품 웹 UI의 표준 흐름은 `홈(Home) → 작업공간(Workspace) → 작업 흐름(Workflow) → 데이터 입력(Input) → 분석 실행(Run) → 결과 검토(Review) → 결과 출력(Export)`입니다. 메뉴와 화면 표기는 한국어를 우선하고 필요한 경우 영어를 괄호로 병기합니다. 홈의 DOE·SPC·FMEA 카드에서 저장한 즐겨찾기는 상단 우측의 **즐겨찾기** 메뉴와 홈 바로가기 영역에 현재 브라우저별로 보존되어 즉시 작업공간을 열 수 있습니다.
 
@@ -117,7 +143,7 @@ API는 `statpro-api` 실행 시 저장소 루트의 `.env`를 읽습니다. 다�
 
 API 문서: <http://127.0.0.1:8765/docs> · 웹 UI: <http://127.0.0.1:5173>
 
-주요 화면 경로는 `/home`, `/data`, `/doe`, `/spc`, `/fmea`, `/quality`, `/defects`, `/home/dmaic`, `/home/learning`입니다. `/api` 요청은 loopback API로 프록시됩니다.
+주요 화면 경로는 `/home`, `/data`, `/doe`, `/spc`, `/fmea`, `/quality`, `/defects`, `/home/dmaic`, `/home/learning`, `/playbooks`, `/manual`입니다. `/api` 요청은 loopback API로 프록시됩니다.
 
 ## 결과와 내보내기
 
@@ -144,7 +170,7 @@ npm run build
 npm test
 ```
 
-2026-11 기준으로 Python 전체 399개 단위·통합 테스트(`pytest`), Vite 프로덕션 번들 빌드, OSS 공급망 게이트 검사(`oss_gate.py --check`)를 모두 통과했습니다. 이 기준선에는 Codex SDK 폴백 계약, 음이항·정규화 회귀, 인라인 검정력 계획, 엔터프라이즈 감사 원장 무결성 및 Windows DOE PDF 렌더링 회귀 검사가 포함됩니다.
+2026-12-23 기준(PR #17 병합 후)으로 Python 415개 단위·통합 테스트(`pytest`), 웹 195개 단위 테스트(`vitest`), TypeScript 타입 검사, Vite 프로덕션 빌드, OSS 공급망 게이트 검사(`oss_gate.py --check`), GitHub Actions의 브라우저 접근성 검사를 모두 통과했습니다. 이 기준선에는 Codex SDK 폴백 계약, 음이항·정규화 회귀, 인라인 검정력 계획, 엔터프라이즈 감사 원장 무결성 및 Windows DOE PDF 렌더링 회귀 검사가 포함됩니다.
 
 차트 엔진은 제품 런타임에서 Recharts를 사용합니다. ECharts 6.1.0은 `web/benchmarks/chart-engines/`의 격리된 성능 비교에만 존재하며 제품 코드로 가져오지 않습니다. 근거는 [브라우저 벤치마크](docs/evidence/chart-engine-browser-benchmark.json), [번들 벤치마크](docs/evidence/chart-engine-bundle-benchmark.json)에 보존합니다.
 
