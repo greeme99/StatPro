@@ -18,7 +18,7 @@ F = doe.FactorDefinition
 
 
 def _const(name: str):
-    match = re.search(rf"^const {name} = (.+?);$", DEMO_DATA.read_text(encoding="utf-8"), re.MULTILINE)
+    match = re.search(rf"^(?:export )?const {name} = (.+?);$", DEMO_DATA.read_text(encoding="utf-8"), re.MULTILINE)
     assert match, name
     return json.loads(match.group(1))
 
