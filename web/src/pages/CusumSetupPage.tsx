@@ -5,6 +5,7 @@ import { createCusumRun } from "../api";
 import { Button } from "../components/Button";
 import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoCusumValues } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -18,14 +19,14 @@ function optionalNumber(text: string) {
 export function CusumSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [valuesText, setValuesText] = useState(() => demoCusumValues.join(" "));
-  const [targetText, setTargetText] = useState("50");
-  const [sigmaText, setSigmaText] = useState("1");
-  const [referenceText, setReferenceText] = useState("0.5");
-  const [intervalText, setIntervalText] = useState("4");
-  const [firEnabled, setFirEnabled] = useState(false);
-  const [firHeadStartText, setFirHeadStartText] = useState("");
-  const [resetAfterSignal, setResetAfterSignal] = useState(false);
+  const [valuesText, setValuesText] = useDraftState("valuesText", () => demoCusumValues.join(" "));
+  const [targetText, setTargetText] = useDraftState("targetText", "50");
+  const [sigmaText, setSigmaText] = useDraftState("sigmaText", "1");
+  const [referenceText, setReferenceText] = useDraftState("referenceText", "0.5");
+  const [intervalText, setIntervalText] = useDraftState("intervalText", "4");
+  const [firEnabled, setFirEnabled] = useDraftState("firEnabled", false);
+  const [firHeadStartText, setFirHeadStartText] = useDraftState("firHeadStartText", "");
+  const [resetAfterSignal, setResetAfterSignal] = useDraftState("resetAfterSignal", false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 

@@ -5,6 +5,7 @@ import { createGageRrRun } from "../api";
 import { Button } from "../components/Button";
 import { WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoGageCsv } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 type Measurement = { part: string; operator: string; measurement: number };
 
@@ -23,9 +24,9 @@ function parseRecords(source: string): Measurement[] | null {
 export function GageRrSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [recordsText, setRecordsText] = useState(demoGageCsv);
-  const [multiplier, setMultiplier] = useState("6");
-  const [tolerance, setTolerance] = useState("");
+  const [recordsText, setRecordsText] = useDraftState("recordsText", demoGageCsv);
+  const [multiplier, setMultiplier] = useDraftState("multiplier", "6");
+  const [tolerance, setTolerance] = useDraftState("tolerance", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);

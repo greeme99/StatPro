@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createAttributeAgreementRun } from "../api";
 import { Button } from "../components/Button";
+import { useDraftState } from "../useDraftState";
 
 type Assessment = { item: string; appraiser: string; trial: number; rating: string; standard: string };
 
@@ -21,7 +22,7 @@ function parseRecords(source: string): Assessment[] | null {
 export function AttributeAgreementSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [recordsText, setRecordsText] = useState("item,appraiser,trial,rating,standard\nI1,A,1,양품,양품\nI1,A,2,양품,양품\nI1,B,1,양품,양품\nI1,B,2,불량,양품\nI2,A,1,불량,불량\nI2,A,2,불량,불량\nI2,B,1,불량,불량\nI2,B,2,불량,불량");
+  const [recordsText, setRecordsText] = useDraftState("recordsText", "item,appraiser,trial,rating,standard\nI1,A,1,양품,양품\nI1,A,2,양품,양품\nI1,B,1,양품,양품\nI1,B,2,불량,양품\nI2,A,1,불량,불량\nI2,A,2,불량,불량\nI2,B,1,불량,불량\nI2,B,2,불량,불량");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);

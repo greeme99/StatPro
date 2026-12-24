@@ -5,6 +5,7 @@ import { createDoeAutomaticFractionalFactorialAnalysisRun, createDoeAutomaticFra
 import { Button } from "../components/Button";
 import { DemoPresetPicker } from "../components/DemoPresetPicker";
 import { fractionalPresets, type FractionalPreset } from "../doePresets";
+import { useDraftState } from "../useDraftState";
 
 type FactorInput = { name: string; low: string; high: string };
 type GeneratorInput = { factor: string; terms: string };
@@ -17,28 +18,28 @@ function defaultRunId() {
 export function DoeFractionalSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [factors, setFactors] = useState<FactorInput[]>([
+  const [factors, setFactors] = useDraftState<FactorInput[]>("factors", [
     { name: "A", low: "0", high: "1" },
     { name: "B", low: "0", high: "1" },
     { name: "C", low: "0", high: "1" },
     { name: "D", low: "0", high: "1" },
   ]);
-  const [generators, setGenerators] = useState<GeneratorInput[]>([
+  const [generators, setGenerators] = useDraftState<GeneratorInput[]>("generators", [
     { factor: "D", terms: "A B C" },
   ]);
-  const [generatorMode, setGeneratorMode] = useState<"automatic" | "manual">("manual");
-  const [automaticRuns, setAutomaticRuns] = useState(8);
-  const [minimumResolution, setMinimumResolution] = useState(3);
-  const [replicates, setReplicates] = useState(1);
-  const [blockGenerators, setBlockGenerators] = useState("");
-  const [foldoverMode, setFoldoverMode] = useState<"none" | "all" | "factor">("none");
-  const [foldoverFactor, setFoldoverFactor] = useState("A");
-  const [randomize, setRandomize] = useState(true);
-  const [seed, setSeed] = useState(0);
-  const [analyzeResponses, setAnalyzeResponses] = useState(false);
-  const [responseName, setResponseName] = useState("Response");
-  const [responses, setResponses] = useState("");
-  const [alpha, setAlpha] = useState(0.05);
+  const [generatorMode, setGeneratorMode] = useDraftState<"automatic" | "manual">("generatorMode", "manual");
+  const [automaticRuns, setAutomaticRuns] = useDraftState("automaticRuns", 8);
+  const [minimumResolution, setMinimumResolution] = useDraftState("minimumResolution", 3);
+  const [replicates, setReplicates] = useDraftState("replicates", 1);
+  const [blockGenerators, setBlockGenerators] = useDraftState("blockGenerators", "");
+  const [foldoverMode, setFoldoverMode] = useDraftState<"none" | "all" | "factor">("foldoverMode", "none");
+  const [foldoverFactor, setFoldoverFactor] = useDraftState("foldoverFactor", "A");
+  const [randomize, setRandomize] = useDraftState("randomize", true);
+  const [seed, setSeed] = useDraftState("seed", 0);
+  const [analyzeResponses, setAnalyzeResponses] = useDraftState("analyzeResponses", false);
+  const [responseName, setResponseName] = useDraftState("responseName", "Response");
+  const [responses, setResponses] = useDraftState("responses", "");
+  const [alpha, setAlpha] = useDraftState("alpha", 0.05);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const automaticRunOptions = useMemo(

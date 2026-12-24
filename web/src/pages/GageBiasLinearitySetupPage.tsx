@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createGageBiasLinearityRun } from "../api";
 import { Button } from "../components/Button";
+import { useDraftState } from "../useDraftState";
 
 type Measurement = { reference: number; measurement: number };
 
@@ -21,7 +22,7 @@ function parseRecords(source: string): Measurement[] | null {
 export function GageBiasLinearitySetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [recordsText, setRecordsText] = useState("reference,measurement\n10,10.2\n10,10.1\n20,20.5\n20,20.4\n30,30.8\n30,30.7");
+  const [recordsText, setRecordsText] = useDraftState("recordsText", "reference,measurement\n10,10.2\n10,10.1\n20,20.5\n20,20.4\n30,30.8\n30,30.7");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);

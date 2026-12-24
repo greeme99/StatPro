@@ -7,6 +7,7 @@ import { DemoPresetPicker } from "../components/DemoPresetPicker";
 import { fullFactorialPresets, type FullFactorialPreset } from "../doePresets";
 import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoDoeFactors, demoDoePredictionLevels, demoDoeResponses, lines } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 type FactorInput = { name: string; low: string; high: string };
 
@@ -19,15 +20,15 @@ export function DoeSetupPage() {
   const navigate = useNavigate();
   const responseRef = useRef<HTMLTextAreaElement>(null);
   const [runId, setRunId] = useState(defaultRunId);
-  const [responseName, setResponseName] = useState("강도");
-  const [factors, setFactors] = useState<FactorInput[]>(() => demoDoeFactors.map((factor) => ({ ...factor })));
-  const [replicates, setReplicates] = useState(2);
-  const [centerPoints, setCenterPoints] = useState(0);
-  const [blocks, setBlocks] = useState<1 | 2 | 4 | 8 | 16>(1);
-  const [interactionOrder, setInteractionOrder] = useState(2);
-  const [predictionLevels, setPredictionLevels] = useState(() => [...demoDoePredictionLevels]);
-  const [optimizationGoal, setOptimizationGoal] = useState<"maximize" | "minimize">("maximize");
-  const [responses, setResponses] = useState(() => lines(demoDoeResponses));
+  const [responseName, setResponseName] = useDraftState("responseName", "강도");
+  const [factors, setFactors] = useDraftState<FactorInput[]>("factors", () => demoDoeFactors.map((factor) => ({ ...factor })));
+  const [replicates, setReplicates] = useDraftState("replicates", 2);
+  const [centerPoints, setCenterPoints] = useDraftState("centerPoints", 0);
+  const [blocks, setBlocks] = useDraftState<1 | 2 | 4 | 8 | 16>("blocks", 1);
+  const [interactionOrder, setInteractionOrder] = useDraftState("interactionOrder", 2);
+  const [predictionLevels, setPredictionLevels] = useDraftState("predictionLevels", () => [...demoDoePredictionLevels]);
+  const [optimizationGoal, setOptimizationGoal] = useDraftState<"maximize" | "minimize">("optimizationGoal", "maximize");
+  const [responses, setResponses] = useDraftState("responses", () => lines(demoDoeResponses));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const parsedResponses = useMemo(

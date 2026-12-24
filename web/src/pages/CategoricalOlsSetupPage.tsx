@@ -3,6 +3,7 @@ import { type FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createCategoricalOlsRun } from "../api";
 import { Button } from "../components/Button";
+import { useDraftState } from "../useDraftState";
 
 type CategoricalPredictor = { id: number; name: string; levelsText: string; reference: string };
 
@@ -15,10 +16,10 @@ export function CategoricalOlsSetupPage() {
   const navigate = useNavigate();
   const responseRef = useRef<HTMLTextAreaElement>(null);
   const [id, setId] = useState(runId);
-  const [responseName, setResponseName] = useState("수율");
-  const [response, setResponse] = useState("98.7\n99.2\n101.4\n100.8\n98.9\n99.5\n101.8\n101.1");
-  const [predictors, setPredictors] = useState<CategoricalPredictor[]>([initialPredictor()]);
-  const [alpha, setAlpha] = useState("0.05");
+  const [responseName, setResponseName] = useDraftState("responseName", "수율");
+  const [response, setResponse] = useDraftState("response", "98.7\n99.2\n101.4\n100.8\n98.9\n99.5\n101.8\n101.1");
+  const [predictors, setPredictors] = useDraftState<CategoricalPredictor[]>("predictors", [initialPredictor()]);
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const values = useMemo(() => toNumbers(response), [response]);

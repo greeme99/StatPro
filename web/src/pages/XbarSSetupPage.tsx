@@ -5,6 +5,7 @@ import { createXbarSRun } from "../api";
 import { Button } from "../components/Button";
 import { subgroupRows, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoXbarSSubgroups, rows } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -19,8 +20,8 @@ function parseSubgroups(text: string) {
 export function XbarSSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [subgroupsText, setSubgroupsText] = useState(() => rows(demoXbarSSubgroups));
-  const [rules, setRules] = useState<"basic" | "nelson">("basic");
+  const [subgroupsText, setSubgroupsText] = useDraftState("subgroupsText", () => rows(demoXbarSSubgroups));
+  const [rules, setRules] = useDraftState<"basic" | "nelson">("rules", "basic");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 

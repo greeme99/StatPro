@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createNestedGageRrRun } from "../api";
 import { Button } from "../components/Button";
+import { useDraftState } from "../useDraftState";
 
 type Measurement = { part: string; operator: string; measurement: number };
 const defaultRunId = () => "gage-rr-nested-" + new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -16,8 +17,8 @@ function parseRecords(source: string): Measurement[] | null {
 export function NestedGageRrSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [recordsText, setRecordsText] = useState("part,operator,measurement\nA1,A,10\nA1,A,12\nA2,A,20\nA2,A,22\nB1,B,12\nB1,B,14\nB2,B,18\nB2,B,20");
-  const [multiplier, setMultiplier] = useState("6");
+  const [recordsText, setRecordsText] = useDraftState("recordsText", "part,operator,measurement\nA1,A,10\nA1,A,12\nA2,A,20\nA2,A,22\nB1,B,12\nB1,B,14\nB2,B,18\nB2,B,20");
+  const [multiplier, setMultiplier] = useDraftState("multiplier", "6");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);

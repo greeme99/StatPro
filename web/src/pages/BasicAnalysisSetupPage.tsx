@@ -5,6 +5,7 @@ import { createBestSubsetsOlsRun, createDescriptiveStatisticsRun, createInteract
 import { Button } from "../components/Button";
 import { completeNumericRows, numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoCapabilityValues, demoRegressionRows, lines } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 type PredictorInput = { id: number; name: string; values: string };
 
@@ -29,19 +30,19 @@ export function BasicAnalysisSetupPage() {
   const [runId, setRunId] = useState(id(normality ? "normality" : descriptive ? "descriptive" : logistic ? "logistic" : negativeBinomial ? "negative-binomial" : poisson ? "poisson" : polynomial ? "polynomial" : interaction ? "interaction" : stepwise ? "stepwise" : validation ? "validation" : bestSubsets ? "best-subsets" : regularized ? "regularized" : "regression"));
   // Linear-family models start from the 30-row demo process data; count and binary models keep their small valid examples.
   const linearFamily = !logistic && !poisson && !negativeBinomial && !normality && !descriptive;
-  const [values, setValues] = useState(logistic ? "0\n1\n0\n1\n1\n0\n1\n0" : poisson || negativeBinomial ? "1\n2\n3\n5\n8\n13" : descriptive || normality ? lines(demoCapabilityValues) : lines(demoRegressionRows.map((row) => row[2])));
-  const [responseName, setResponseName] = useState(linearFamily ? "강도" : "수율");
-  const [predictors, setPredictors] = useState<PredictorInput[]>(() => linearFamily ? (interaction || stepwise || validation || bestSubsets || regularized ? [demoPredictor(1, 0), demoPredictor(2, 1)] : [demoPredictor(1, 0)]) : [initialPredictor()]);
-  const [alpha, setAlpha] = useState("0.05");
-  const [regularizationMethod, setRegularizationMethod] = useState<"ridge" | "lasso" | "elastic_net">("elastic_net");
-  const [degree, setDegree] = useState<2 | 3>(2);
-  const [selectionMethod, setSelectionMethod] = useState<"forward" | "backward" | "stepwise">("stepwise");
-  const [selectionCriterion, setSelectionCriterion] = useState<"aicc" | "bic">("aicc");
-  const [includeInteractions, setIncludeInteractions] = useState(false);
-  const [validationMethod, setValidationMethod] = useState<"k_fold" | "holdout">("k_fold");
-  const [validationFolds, setValidationFolds] = useState(5);
+  const [values, setValues] = useDraftState("values", logistic ? "0\n1\n0\n1\n1\n0\n1\n0" : poisson || negativeBinomial ? "1\n2\n3\n5\n8\n13" : descriptive || normality ? lines(demoCapabilityValues) : lines(demoRegressionRows.map((row) => row[2])));
+  const [responseName, setResponseName] = useDraftState("responseName", linearFamily ? "강도" : "수율");
+  const [predictors, setPredictors] = useDraftState<PredictorInput[]>("predictors", () => linearFamily ? (interaction || stepwise || validation || bestSubsets || regularized ? [demoPredictor(1, 0), demoPredictor(2, 1)] : [demoPredictor(1, 0)]) : [initialPredictor()]);
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05");
+  const [regularizationMethod, setRegularizationMethod] = useDraftState<"ridge" | "lasso" | "elastic_net">("regularizationMethod", "elastic_net");
+  const [degree, setDegree] = useDraftState<2 | 3>("degree", 2);
+  const [selectionMethod, setSelectionMethod] = useDraftState<"forward" | "backward" | "stepwise">("selectionMethod", "stepwise");
+  const [selectionCriterion, setSelectionCriterion] = useDraftState<"aicc" | "bic">("selectionCriterion", "aicc");
+  const [includeInteractions, setIncludeInteractions] = useDraftState("includeInteractions", false);
+  const [validationMethod, setValidationMethod] = useDraftState<"k_fold" | "holdout">("validationMethod", "k_fold");
+  const [validationFolds, setValidationFolds] = useDraftState("validationFolds", 5);
   const plainLinear = linearFamily && !polynomial && !interaction && !stepwise && !validation && !bestSubsets && !regularized;
-  const [predictionText, setPredictionText] = useState("");
+  const [predictionText, setPredictionText] = useDraftState("predictionText", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const valuesRef = useRef<HTMLTextAreaElement>(null);
