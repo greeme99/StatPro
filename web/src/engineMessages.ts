@@ -1,6 +1,10 @@
 // Korean text for the analysis engine's English warnings and assumptions.
 // Keys are the engine's exact sentences; unknown sentences are shown as they are.
 const messages = new Map<string, string>([
+  ["The grid and multistart pattern search is deterministic but does not prove a global optimum.", "격자·다중시작 패턴 탐색은 결정적이지만 전역 최적을 보장하지 않습니다."],
+  ["Response optimization uses fitted quadratic means; check each model's fit and lack of fit, then run confirmation wafers or units at the proposed setting.", "응답 최적화는 적합한 2차 모형의 평균값을 씁니다. 응답마다 적합도와 적합결여를 확인한 뒤, 권장 조건에서 확인 웨이퍼나 확인 시료를 실행하세요."],
+  ["The search stays inside the factorial cube (coded -1 to 1); axial points outside it are not searched.", "탐색은 요인 범위(coded −1~1) 안에서만 하며, 그 바깥의 축점 영역은 탐색하지 않습니다."],
+  ["Search is restricted to the factorial cube and to any factor constraints in actual engineering units.", "탐색은 요인 범위와, 실제 단위로 입력한 요인 제약 안으로 제한됩니다."],
   ["A face-centered CCD keeps axial points at the stated low/high levels but is not rotatable.", "면 중심 CCD는 축점을 지정한 Low/High 수준에 두지만 회전 가능(rotatable) 설계가 아닙니다."],
   ["A significant omnibus ANOVA does not identify which groups differ; use a separately validated post-hoc method.", "전체 ANOVA가 유의해도 어느 집단이 다른지는 알 수 없습니다. 별도로 검증된 사후 비교 방법을 쓰세요."],
   ["A significant omnibus result does not identify which groups differ; apply a separately validated post-hoc comparison.", "전체 검정이 유의해도 어느 집단이 다른지는 알 수 없습니다. 별도로 검증된 사후 비교를 적용하세요."],
@@ -274,6 +278,7 @@ const messages = new Map<string, string>([
 ]);
 
 const patterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+  [/^Each response uses the full quadratic model of the (Box-Behnken|central composite) design \(linear, two-factor interaction and square terms\)\.$/, (match) => `응답마다 ${match[1] === "Box-Behnken" ? "Box–Behnken" : "중심합성"} 설계의 완전 2차 모형(1차·2요인 교호작용·제곱항)을 적합합니다.`],
   [/^Expected storage version \d+; found \d+\.$/, () => "다른 화면에서 먼저 저장해 내용이 바뀌었습니다. 화면을 새로 고친 뒤 다시 시도하세요."],
   [/^Negative (.+) variance estimate was truncated to zero\.$/, (match) => `${match[1]} 분산 추정값이 음수라 0으로 처리했습니다.`],
   [/^The single-factor foldover clears '(.+)' and its two-factor interactions, but other main effects can remain aliased with two-factor interactions\.$/, (match) => `단일 요인 폴드오버로 '${match[1]}'와 그 2요인 교호작용은 분리되지만, 다른 주효과는 2요인 교호작용과 별칭 관계로 남을 수 있습니다.`],

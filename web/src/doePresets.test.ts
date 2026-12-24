@@ -48,3 +48,13 @@ describe("result display helpers", () => {
     expect(Object.keys(ordered[0].actual)).toEqual(["보압", "냉각시간", "금형온도"]);
   });
 });
+
+describe("response-surface wording", () => {
+  it("translates the response-surface optimizer notes and coefficient kinds", async () => {
+    const { koreanMessage } = await import("./engineMessages");
+    expect(koreanMessage("The search stays inside the factorial cube (coded -1 to 1); axial points outside it are not searched.")).toContain("탐색은");
+    expect(koreanMessage("Each response uses the full quadratic model of the Box-Behnken design (linear, two-factor interaction and square terms).")).toContain("Box–Behnken 설계의 완전 2차 모형");
+    expect(rowLabel("square")).toBe("제곱");
+    expect(rowLabel("interaction")).toBe("교호작용");
+  });
+});

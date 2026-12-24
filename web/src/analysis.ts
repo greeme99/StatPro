@@ -852,7 +852,10 @@ export type DoeQuadraticAnalysisView = {
   anova: DoeAnovaRow[];
   residuals: DoeResidual[];
   responseName: string;
+  /** Significance level used for the 유의/보류 calls. */
   alpha: number;
+  /** Central composite axial distance; null for Box–Behnken. */
+  axialDistance: number | null;
   rSquared: number | null;
   adjustedRSquared: number | null;
   residualDegreesOfFreedom: number;
@@ -1100,7 +1103,9 @@ function quadraticFitView(result: ResultBundle): DoeQuadraticAnalysisView | null
     anova: anova as DoeAnovaRow[],
     residuals: residuals as DoeResidual[],
     responseName: String(result.diagnostics.response_name ?? "Response"),
-    alpha: Number(result.diagnostics.alpha ?? 0),
+    // The significance level is the run's parameter; diagnostics.alpha is the CCD axial distance.
+    alpha: Number(result.parameters.alpha ?? 0.05),
+    axialDistance: result.analysis_type.startsWith("doe.central_composite") && typeof result.diagnostics.alpha === "number" ? result.diagnostics.alpha : null,
     rSquared: typeof result.diagnostics.r_squared === "number" ? result.diagnostics.r_squared : null,
     adjustedRSquared: typeof result.diagnostics.adjusted_r_squared === "number" ? result.diagnostics.adjusted_r_squared : null,
     residualDegreesOfFreedom: Number(result.diagnostics.residual_degrees_of_freedom ?? 0),
