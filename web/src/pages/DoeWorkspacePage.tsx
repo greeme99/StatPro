@@ -15,7 +15,7 @@ const designs = [
   { title: "2수준 완전요인", detail: "요인 효과와 교호작용을 추정합니다.", to: "/analyses/doe/full-factorial" },
   { title: "2수준 일부요인", detail: "실행 수를 줄이고 별칭 구조를 함께 검토합니다.", to: "/analyses/doe/fractional-factorial" },
   { title: "Plackett–Burman 선별설계", detail: "중요 요인 후보를 빠르게 좁힙니다.", to: "/analyses/doe/plackett-burman" },
-  { title: "중앙합성설계", detail: "곡률과 반응표면을 추정합니다.", to: "/analyses/doe/central-composite" },
+  { title: "중심합성설계", detail: "곡률과 반응표면을 추정합니다.", to: "/analyses/doe/central-composite" },
   { title: "Box–Behnken 설계", detail: "세 수준 반응표면 설계를 만듭니다.", to: "/analyses/doe/box-behnken" },
 ];
 

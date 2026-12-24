@@ -3,6 +3,8 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createDoeBoxBehnkenAnalysisRun, createDoeBoxBehnkenRun, createDoeBoxBehnkenSurfaceRun } from "../api";
 import { Button } from "../components/Button";
+import { DemoPresetPicker } from "../components/DemoPresetPicker";
+import { boxBehnkenPresets, type SurfacePreset } from "../doePresets";
 
 type FactorInput = { name: string; low: string; high: string };
 
@@ -43,6 +45,20 @@ export function DoeBoxBehnkenSetupPage() {
 
   function updateFactor(index: number, key: keyof FactorInput, value: string) {
     setFactors((current) => current.map((factor, candidate) => candidate === index ? { ...factor, [key]: value } : factor));
+  }
+
+  function applyPreset(preset: SurfacePreset) {
+    setFactors(preset.factors.map((factor) => ({ ...factor })));
+    setCenterPoints(String(preset.centerPoints));
+    setReplicates(1);
+    setRandomize(false);
+    setAnalyzeResponses(true);
+    setResponseName(preset.responseName);
+    setResponses(preset.responses);
+    setExploreSurface(preset.explore);
+    setPlotFactorX(preset.plotFactorX);
+    setPlotFactorY(preset.plotFactorY);
+    setError("");
   }
 
   async function submit(event: FormEvent) {
@@ -109,6 +125,7 @@ export function DoeBoxBehnkenSetupPage() {
     <section className="page-heading"><div><span className="eyebrow">실험계획법(DOE) · 반응표면</span><h1>Box–Behnken 설계</h1><p>세 수준의 edge-midpoint와 center point로 완전 2차 반응표면 모형을 위한 실험표를 만듭니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
+      <DemoPresetPicker presets={boxBehnkenPresets} onApply={applyPreset} />
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 식별자</h2><p>재현 가능한 변경되지 않는 분석 실행 기록 ID입니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>
       <section className="form-panel"><header><span className="step-index">02</span><div><h2>정량 요인과 수준</h2><p>3–5개 요인의 coded −1/0/+1에 대응할 Low·midpoint·High를 정의합니다.</p></div></header><div><div className="factor-editor"><div className="factor-editor-head"><span>요인</span><span>Low</span><span>High</span><span className="sr-only">삭제</span></div>{factors.map((factor, index) => <div className="factor-editor-row" key={index}><label><span className="sr-only">요인 {index + 1} 이름</span><input value={factor.name} onChange={(event) => updateFactor(index, "name", event.target.value)} required /></label><label><span className="sr-only">{factor.name} Low</span><input type="number" step="any" value={factor.low} onChange={(event) => updateFactor(index, "low", event.target.value)} required /></label><label><span className="sr-only">{factor.name} High</span><input type="number" step="any" value={factor.high} onChange={(event) => updateFactor(index, "high", event.target.value)} required /></label><button className="icon-button" type="button" aria-label={`요인 ${factor.name} 삭제`} disabled={factors.length <= 3} onClick={() => setFactors((current) => current.filter((_, candidate) => candidate !== index))}><Trash2 /></button></div>)}</div><Button type="button" disabled={factors.length >= 5} onClick={() => setFactors((current) => [...current, { name: `F${current.length + 1}`, low: "0", high: "1" }])} icon={<Plus />}>요인 추가</Button></div></section>
       <section className="form-panel"><header><span className="step-index">03</span><div><h2>설계 속성</h2><p>공개 표준 실행 수와 재현 가능한 무작위 순서를 설정합니다.</p></div></header><div className="form-stack"><div className="inline-fields"><label className="field"><span>중심점 수</span><input type="number" min="1" value={centerPoints} placeholder={`자동 ${recommendedCenters}`} onChange={(event) => setCenterPoints(event.target.value)} /></label><label className="field"><span>Edge block 반복</span><input type="number" min="1" value={replicates} onChange={(event) => setReplicates(Number(event.target.value))} required /></label><label className="field"><span>무작위 seed</span><input type="number" value={seed} onChange={(event) => setSeed(Number(event.target.value))} required /></label></div><label className="check-field"><input type="checkbox" checked={randomize} onChange={(event) => setRandomize(event.target.checked)} /><span>실행순서 무작위화</span></label><p className="supporting-copy">예상 실행 수: {estimatedRuns}회 · 중심점 {resolvedCenters}회</p></div></section>

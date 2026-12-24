@@ -903,6 +903,10 @@ export type DoeCentralCompositeSurfaceView = {
   plotFactors: string[];
   gridSize: number;
   contourLevels: number;
+  designKind: "central_composite" | "box_behnken";
+  rotatable: boolean;
+  /** The quadratic fit the surface was explored from (R², coefficients, ANOVA, residuals). */
+  fit: DoeQuadraticAnalysisView | null;
 };
 
 export type DoeScreeningDesignRow = {
@@ -1086,19 +1090,17 @@ export function toDoeBoxBehnkenView(result: ResultBundle | undefined): DoeBoxBeh
   };
 }
 
-export function toDoeCentralCompositeAnalysisView(result: ResultBundle | undefined): DoeCentralCompositeAnalysisView | null {
-  if (!result || result.analysis_type !== "doe.central_composite_analysis") return null;
+function quadraticFitView(result: ResultBundle): DoeQuadraticAnalysisView | null {
   const coefficients = result.tables.coefficients;
   const anova = result.tables.anova;
   const residuals = result.tables.residuals;
   if (!Array.isArray(coefficients) || !Array.isArray(anova) || !Array.isArray(residuals)) return null;
   return {
-    coefficients: coefficients as DoeCentralCompositeAnalysisView["coefficients"],
+    coefficients: coefficients as DoeQuadraticAnalysisView["coefficients"],
     anova: anova as DoeAnovaRow[],
     residuals: residuals as DoeResidual[],
     responseName: String(result.diagnostics.response_name ?? "Response"),
     alpha: Number(result.diagnostics.alpha ?? 0),
-    rotatable: result.diagnostics.rotatable === true,
     rSquared: typeof result.diagnostics.r_squared === "number" ? result.diagnostics.r_squared : null,
     adjustedRSquared: typeof result.diagnostics.adjusted_r_squared === "number" ? result.diagnostics.adjusted_r_squared : null,
     residualDegreesOfFreedom: Number(result.diagnostics.residual_degrees_of_freedom ?? 0),
@@ -1106,23 +1108,15 @@ export function toDoeCentralCompositeAnalysisView(result: ResultBundle | undefin
   };
 }
 
+export function toDoeCentralCompositeAnalysisView(result: ResultBundle | undefined): DoeCentralCompositeAnalysisView | null {
+  if (!result || result.analysis_type !== "doe.central_composite_analysis") return null;
+  const fit = quadraticFitView(result);
+  return fit ? { ...fit, rotatable: result.diagnostics.rotatable === true } : null;
+}
+
 export function toDoeBoxBehnkenAnalysisView(result: ResultBundle | undefined): DoeBoxBehnkenAnalysisView | null {
   if (!result || result.analysis_type !== "doe.box_behnken_analysis") return null;
-  const coefficients = result.tables.coefficients;
-  const anova = result.tables.anova;
-  const residuals = result.tables.residuals;
-  if (!Array.isArray(coefficients) || !Array.isArray(anova) || !Array.isArray(residuals)) return null;
-  return {
-    coefficients: coefficients as DoeBoxBehnkenAnalysisView["coefficients"],
-    anova: anova as DoeAnovaRow[],
-    residuals: residuals as DoeResidual[],
-    responseName: String(result.diagnostics.response_name ?? "Response"),
-    alpha: Number(result.diagnostics.alpha ?? 0),
-    rSquared: typeof result.diagnostics.r_squared === "number" ? result.diagnostics.r_squared : null,
-    adjustedRSquared: typeof result.diagnostics.adjusted_r_squared === "number" ? result.diagnostics.adjusted_r_squared : null,
-    residualDegreesOfFreedom: Number(result.diagnostics.residual_degrees_of_freedom ?? 0),
-    lackOfFitDegreesOfFreedom: Number(result.diagnostics.lack_of_fit_degrees_of_freedom ?? 0),
-  };
+  return quadraticFitView(result);
 }
 
 export function toDoeCentralCompositeSurfaceView(result: ResultBundle | undefined): DoeCentralCompositeSurfaceView | null {
@@ -1144,6 +1138,9 @@ export function toDoeCentralCompositeSurfaceView(result: ResultBundle | undefine
     plotFactors: plotFactors.map(String),
     gridSize: Number(result.diagnostics.surface_grid_size ?? 0),
     contourLevels: Number(result.diagnostics.contour_level_count ?? 0),
+    designKind: result.analysis_type === "doe.box_behnken_surface" ? "box_behnken" : "central_composite",
+    rotatable: result.diagnostics.rotatable === true,
+    fit: quadraticFitView(result),
   };
 }
 
@@ -1182,4 +1179,24 @@ export function toDoePlackettBurmanAnalysisView(result: ResultBundle | undefined
     residualDegreesOfFreedom: Number(result.diagnostics.residual_degrees_of_freedom ?? 0),
     rSquared: typeof result.diagnostics.r_squared === "number" ? result.diagnostics.r_squared : null,
   };
+}
+
+/**
+ * Saved results come back with object keys sorted, so factor columns would show in 가나다 order.
+ * Rebuilds every table object whose keys are all factor names in the order the user entered the factors.
+ */
+export function withFactorOrder(result: ResultBundle): ResultBundle {
+  const factors = result.parameters.factors;
+  if (!Array.isArray(factors)) return result;
+  const order = factors.map((factor) => (factor && typeof factor === "object" && "name" in factor ? String((factor as { name: unknown }).name) : "")).filter(Boolean);
+  if (order.length < 2) return result;
+  const rank = new Map(order.map((name, index) => [name, index]));
+  const visit = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(visit);
+    if (!value || typeof value !== "object") return value;
+    const entries = Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, visit(item)] as const);
+    if (entries.length >= 2 && entries.every(([key]) => rank.has(key))) entries.sort(([left], [right]) => (rank.get(left) ?? 0) - (rank.get(right) ?? 0));
+    return Object.fromEntries(entries);
+  };
+  return { ...result, tables: visit(result.tables) as ResultBundle["tables"] };
 }

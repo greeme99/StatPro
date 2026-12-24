@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowLeft, Play } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useDraftState } from "../useDraftState";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { createCapabilityRun, getWorksheet } from "../api";
 import { Button } from "../components/Button";
@@ -18,11 +19,11 @@ export function CapabilitySetupPage() {
   const worksheetId = searchParams.get("worksheet");
   const worksheetRevision = searchParams.get("revision");
   const [runId, setRunId] = useState(defaultRunId);
-  const [model, setModel] = useState<"normal" | "nonnormal">("normal");
-  const [values, setValues] = useState(() => lines(demoCapabilityValues));
-  const [lsl, setLsl] = useState("95");
-  const [usl, setUsl] = useState("105");
-  const [target, setTarget] = useState("100");
+  const [model, setModel] = useDraftState<"normal" | "nonnormal">("capability:model", "normal");
+  const [values, setValues] = useDraftState("capability:values", () => lines(demoCapabilityValues));
+  const [lsl, setLsl] = useDraftState("capability:lsl", "95");
+  const [usl, setUsl] = useDraftState("capability:usl", "105");
+  const [target, setTarget] = useDraftState("capability:target", "100");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [worksheet, setWorksheet] = useState<StoredWorksheet | null>(null);
