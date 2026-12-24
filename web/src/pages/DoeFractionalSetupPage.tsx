@@ -3,6 +3,8 @@ import { type FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createDoeAutomaticFractionalFactorialAnalysisRun, createDoeAutomaticFractionalFactorialRun, createDoeFractionalFactorialAnalysisRun, createDoeFractionalFactorialRun } from "../api";
 import { Button } from "../components/Button";
+import { DemoPresetPicker } from "../components/DemoPresetPicker";
+import { fractionalPresets, type FractionalPreset } from "../doePresets";
 
 type FactorInput = { name: string; low: string; high: string };
 type GeneratorInput = { factor: string; terms: string };
@@ -59,11 +61,32 @@ export function DoeFractionalSetupPage() {
   );
 
   function updateFactor(index: number, key: keyof FactorInput, value: string) {
+    const previous = factors[index]?.name.trim();
     setFactors((current) => current.map((item, candidate) => candidate === index ? { ...item, [key]: value } : item));
+    // Renaming a factor renames it in the generators and the fold-over choice too, so they never point at a name that is gone.
+    const next = value.trim();
+    if (key !== "name" || !previous || !next || previous === next) return;
+    const rename = (name: string) => name === previous ? next : name;
+    setGenerators((current) => current.map((generator) => ({ factor: rename(generator.factor.trim()), terms: generator.terms.split(/[\s,*]+/).filter(Boolean).map(rename).join(" ") })));
+    setFoldoverFactor(rename);
   }
 
   function updateGenerator(index: number, key: keyof GeneratorInput, value: string) {
     setGenerators((current) => current.map((item, candidate) => candidate === index ? { ...item, [key]: value } : item));
+  }
+
+  function applyPreset(preset: FractionalPreset) {
+    setFactors(preset.factors.map((factor) => ({ ...factor })));
+    setGenerators(preset.generators.map((generator) => ({ ...generator })));
+    setGeneratorMode("manual");
+    setReplicates(1);
+    setBlockGenerators("");
+    setFoldoverMode("none");
+    setRandomize(false);
+    setAnalyzeResponses(true);
+    setResponseName(preset.responseName);
+    setResponses(preset.responses);
+    setError("");
   }
 
   async function submit(event: FormEvent) {
@@ -165,6 +188,7 @@ export function DoeFractionalSetupPage() {
     <section className="page-heading"><div><span className="eyebrow">실험계획법(DOE) · 부분요인</span><h1>2수준 일부요인배치</h1><p>정규 2ᵏ⁻ᵖ 설계와 전체·단일요인 foldover를 만들고, 실행순서 응답의 주효과를 별칭 한계와 함께 분석합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
+      <DemoPresetPicker presets={fractionalPresets} onApply={applyPreset} />
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행 식별자</h2><p>재현 가능한 변경되지 않는 분석 실행 기록 ID를 지정합니다.</p></div></header><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label></section>
       <section className="form-panel"><header><span className="step-index">02</span><div><h2>요인과 수준</h2><p>3–12개 요인의 Low/High 수준을 입력합니다.</p></div></header><div><div className="factor-editor"><div className="factor-editor-head"><span>요인</span><span>Low</span><span>High</span><span className="sr-only">삭제</span></div>{factors.map((factor, index) => <div className="factor-editor-row" key={index}><label><span className="sr-only">요인 {index + 1} 이름</span><input value={factor.name} onChange={(event) => updateFactor(index, "name", event.target.value)} required /></label><label><span className="sr-only">{factor.name} Low</span><input type="number" step="any" value={factor.low} onChange={(event) => updateFactor(index, "low", event.target.value)} required /></label><label><span className="sr-only">{factor.name} High</span><input type="number" step="any" value={factor.high} onChange={(event) => updateFactor(index, "high", event.target.value)} required /></label><button className="icon-button" type="button" aria-label={`요인 ${factor.name} 삭제`} disabled={factors.length <= 3} onClick={() => setFactors((current) => current.filter((_, candidate) => candidate !== index))}><Trash2 /></button></div>)}</div><Button type="button" disabled={factors.length >= 12} onClick={() => setFactors((current) => [...current, { name: `F${current.length + 1}`, low: "0", high: "1" }])} icon={<Plus />}>요인 추가</Button></div></section>
       <section className="form-panel"><header><span className="step-index">03</span><div><h2>생성자 선택</h2><p>실행 수와 최소 해상도로 자동 선택하거나 생성식을 직접 지정합니다.</p></div></header><div className="form-stack"><div className="choice-grid" role="radiogroup" aria-label="생성자 선택 방식"><label className="check-field"><input type="radio" name="generator-mode" checked={generatorMode === "automatic"} onChange={() => setGeneratorMode("automatic")} /><span>자동 선택 · 최소 이상률</span></label><label className="check-field"><input type="radio" name="generator-mode" checked={generatorMode === "manual"} onChange={() => setGeneratorMode("manual")} /><span>생성식 직접 지정</span></label></div>{generatorMode === "automatic" ? <><div className="inline-fields"><label className="field"><span>기본 실행 수</span><select value={resolvedAutomaticRuns} onChange={(event) => setAutomaticRuns(Number(event.target.value))}>{automaticRunOptions.map((runs) => <option key={runs} value={runs}>{runs}회</option>)}</select></label><label className="field"><span>최소 해상도</span><input type="number" min="3" max={factors.length} value={minimumResolution} onChange={(event) => setMinimumResolution(Number(event.target.value))} required /></label></div><p className="supporting-copy">선택한 실행 수에서 A3, A4, … 단어 수를 사전식으로 최소화합니다. 동률이면 결정론적 기본요인 순서를 사용합니다.</p></> : <>{generators.map((generator, index) => <div className="inline-fields" key={index}><label className="field"><span>생성 요인</span><input aria-label={`생성 요인 ${index + 1}`} value={generator.factor} onChange={(event) => updateGenerator(index, "factor", event.target.value)} required /></label><label className="field"><span>기본 요인 곱</span><input aria-label={`생성식 ${index + 1}`} value={generator.terms} onChange={(event) => updateGenerator(index, "terms", event.target.value)} placeholder="A B C" required /></label><button className="icon-button" type="button" aria-label={`생성식 ${index + 1} 삭제`} disabled={generators.length <= 1} onClick={() => setGenerators((current) => current.filter((_, candidate) => candidate !== index))}><Trash2 /></button></div>)}<Button type="button" disabled={generators.length >= 8} onClick={() => setGenerators((current) => [...current, { factor: "", terms: "" }])} icon={<Plus />}>생성식 추가</Button></>}</div></section>

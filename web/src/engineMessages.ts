@@ -274,6 +274,7 @@ const messages = new Map<string, string>([
 ]);
 
 const patterns: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
+  [/^Expected storage version \d+; found \d+\.$/, () => "다른 화면에서 먼저 저장해 내용이 바뀌었습니다. 화면을 새로 고친 뒤 다시 시도하세요."],
   [/^Negative (.+) variance estimate was truncated to zero\.$/, (match) => `${match[1]} 분산 추정값이 음수라 0으로 처리했습니다.`],
   [/^The single-factor foldover clears '(.+)' and its two-factor interactions, but other main effects can remain aliased with two-factor interactions\.$/, (match) => `단일 요인 폴드오버로 '${match[1]}'와 그 2요인 교호작용은 분리되지만, 다른 주효과는 2요인 교호작용과 별칭 관계로 남을 수 있습니다.`],
 ];

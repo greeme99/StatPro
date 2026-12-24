@@ -3,8 +3,9 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { importCsvWorksheet, importParquetWorksheet, importSqliteWorksheet, importXlsxWorksheet, listWorksheets } from "../api";
 import { Button } from "../components/Button";
-import { autoSeedDemo, demoWorksheets, importDemoWorksheet, seedDemoWorksheets, type DemoWorksheet } from "../demoData";
+import { autoSeedDemo, demoWorksheets, importDemoWorksheet, pendingDemoSeeding, seedDemoWorksheets, type DemoWorksheet } from "../demoData";
 import type { StoredWorksheet } from "../types";
+import { koreanMessage } from "../engineMessages";
 
 function fileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -56,15 +57,23 @@ export function DataPage() {
   }, []);
 
   async function openDemo(dataset: DemoWorksheet) {
-    const existing = worksheets.find(({ worksheet }) => worksheet.name === dataset.name);
-    if (existing) { navigate(`/data/${existing.worksheet_id}`); return; }
+    let known = worksheets;
     setLoadingDemo(dataset.key);
     setError("");
     try {
+      // While the demo sheets are still being prepared, wait and reuse the sheet instead of importing it a second time.
+      const pending = pendingDemoSeeding();
+      if (pending) {
+        await pending.catch(() => undefined);
+        known = (await listWorksheets()).items;
+        setWorksheets(known);
+      }
+      const existing = known.find(({ worksheet }) => worksheet.name === dataset.name);
+      if (existing) { navigate(`/data/${existing.worksheet_id}`); return; }
       const created = await importDemoWorksheet(dataset);
       navigate(`/data/${created.worksheet_id}`);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "데모 데이터를 불러오지 못했습니다.");
+      setError(requestError instanceof Error ? koreanMessage(requestError.message) : "데모 데이터를 불러오지 못했습니다.");
     } finally { setLoadingDemo(""); }
   }
 

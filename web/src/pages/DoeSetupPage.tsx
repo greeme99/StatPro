@@ -3,6 +3,8 @@ import { type FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createDoeAnalysisRun } from "../api";
 import { Button } from "../components/Button";
+import { DemoPresetPicker } from "../components/DemoPresetPicker";
+import { fullFactorialPresets, type FullFactorialPreset } from "../doePresets";
 import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoDoeFactors, demoDoePredictionLevels, demoDoeResponses, lines } from "../demoData";
 
@@ -38,7 +40,21 @@ export function DoeSetupPage() {
   const expectedResponses = 2 ** factors.length * replicates + centerPoints * blocks;
 
   function updateFactor(index: number, key: keyof FactorInput, value: string) {
-    setFactors((current) => current.map((factor, candidate) => candidate === index ? { ...factor, [key]: value } : factor));
+    const previous = factors[index];
+    const next = { ...previous, [key]: value };
+    setFactors((current) => current.map((factor, candidate) => candidate === index ? next : factor));
+    if (key === "name") return;
+    // A prediction level left at the old midpoint, or now outside the range, moves to the new midpoint.
+    const oldMid = (Number(previous.low) + Number(previous.high)) / 2;
+    const low = Number(next.low);
+    const high = Number(next.high);
+    if (!Number.isFinite(low) || !Number.isFinite(high) || low >= high) return;
+    setPredictionLevels((current) => current.map((level, candidate) => {
+      if (candidate !== index) return level;
+      const numeric = Number(level);
+      const stale = !Number.isFinite(numeric) || numeric === oldMid || numeric < low || numeric > high;
+      return stale ? String(Number(((low + high) / 2).toPrecision(12))) : level;
+    }));
   }
 
   function addFactor() {
@@ -54,6 +70,19 @@ export function DoeSetupPage() {
     if (blocks > maximumBlocks) setBlocks(maximumBlocks as 1 | 2 | 4 | 8 | 16);
     setPredictionLevels((current) => current.filter((_, candidate) => candidate !== index));
     setInteractionOrder((order) => Math.min(order, next.length));
+  }
+
+  function applyPreset(preset: FullFactorialPreset) {
+    setFactors(preset.factors.map((factor) => ({ ...factor })));
+    setResponseName(preset.responseName);
+    setResponses(preset.responses);
+    setReplicates(preset.replicates);
+    setCenterPoints(preset.centerPoints);
+    setBlocks(preset.blocks);
+    setInteractionOrder(preset.interactionOrder);
+    setPredictionLevels([...preset.predictionLevels]);
+    setOptimizationGoal(preset.goal);
+    setError("");
   }
 
   async function submit(event: FormEvent) {
@@ -110,6 +139,7 @@ export function DoeSetupPage() {
     <section className="page-heading"><div><span className="eyebrow">실험계획법(DOE) · 2수준 요인설계</span><h1>완전요인 DOE 분석</h1><p>표준순서 응답으로 효과, coded coefficient, ANOVA와 잔차를 계산합니다.</p></div></section>
     {error && <div className="error-banner" role="alert"><AlertTriangle aria-hidden="true" /><div><strong>입력을 확인하세요</strong><p>{error}</p></div></div>}
     <form className="analysis-form" onSubmit={submit}>
+      <DemoPresetPicker presets={fullFactorialPresets} onApply={applyPreset} />
       <section className="form-panel"><header><span className="step-index">01</span><div><h2>실행과 응답</h2><p>변경되지 않는 분석 실행 기록과 응답 열의 이름을 지정합니다.</p></div></header><div className="inline-fields"><label className="field"><span>Run ID</span><input value={runId} onChange={(event) => setRunId(event.target.value)} required pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,127}" /></label><label className="field"><span>응답 이름</span><input value={responseName} onChange={(event) => setResponseName(event.target.value)} required /></label></div></section>
       <section className="form-panel"><header><span className="step-index">02</span><div><h2>요인과 수준</h2><p>2–12개 요인의 Low/High 수준을 입력합니다.</p></div></header><div className="factor-editor"><div className="factor-editor-head"><span>요인</span><span>Low</span><span>High</span><span className="sr-only">삭제</span></div>{factors.map((factor, index) => <div className="factor-editor-row" key={index}><label><span className="sr-only">요인 {index + 1} 이름</span><input value={factor.name} onChange={(event) => updateFactor(index, "name", event.target.value)} required /></label><label><span className="sr-only">{factor.name} Low</span><input type="number" step="any" value={factor.low} onChange={(event) => updateFactor(index, "low", event.target.value)} required /></label><label><span className="sr-only">{factor.name} High</span><input type="number" step="any" value={factor.high} onChange={(event) => updateFactor(index, "high", event.target.value)} required /></label><button className="icon-button" type="button" aria-label={`요인 ${factor.name} 삭제`} disabled={factors.length <= 2} onClick={() => removeFactor(index)}><Trash2 /></button></div>)}</div><Button type="button" disabled={factors.length >= 12} onClick={addFactor} icon={<Plus />}>요인 추가</Button></section>
       <section className="form-panel"><header><span className="step-index">03</span><div><h2>모델 범위와 블록</h2><p>반복, 블록별 중심점, 자동 블록 생성식과 최대 교호작용 차수를 지정합니다.</p></div></header><div className="inline-fields"><label className="field"><span>반복 수</span><input type="number" min="1" value={replicates} onChange={(event) => setReplicates(Number(event.target.value))} required /></label><label className="field"><span>블록 수</span><select value={blocks} onChange={(event) => setBlocks(Number(event.target.value) as 1 | 2 | 4 | 8 | 16)}>{blockOptions.map((value) => <option value={value} key={value}>{value}</option>)}</select></label><label className="field"><span>중심점 수/블록</span><input type="number" min="0" value={centerPoints} onChange={(event) => setCenterPoints(Number(event.target.value))} required /></label><label className="field"><span>최대 교호작용 차수</span><select value={interactionOrder} onChange={(event) => setInteractionOrder(Number(event.target.value))}>{factors.map((_, index) => <option value={index + 1} key={index + 1}>{index + 1}</option>)}</select></label></div><p className="supporting-copy">블록 생성식은 저차 처리효과 교락을 줄이는 균형 simplex 후보에서 자동 선택되며 실행순서는 블록 안에서만 무작위화됩니다.</p></section>

@@ -110,7 +110,7 @@ export function FmeaListPage() {
           <header className="panel-heading"><div><span className="eyebrow">새 Study</span><h2>Study 만들기</h2></div><FilePlus2 aria-hidden="true" /></header>
           <div className="form-stack">
             <label className="field">Study ID<input ref={idRef} name="study_id" required defaultValue="PFMEA-001" /><small>저장 경로에 쓰이는 변경 불가 식별자</small></label>
-            <label className="field">Study 이름<input name="name" required defaultValue="Connector Assembly" /></label>
+            <label className="field">Study 이름<input name="name" required defaultValue="공정 PFMEA" /></label>
             <label className="field">유형<select name="study_type" defaultValue="process"><option value="process">Process FMEA</option><option value="design">Design FMEA</option></select></label>
             <label className="field">적용 표준 버전<input name="standard_version" required defaultValue="customer-standard-2026" /><small>고객이 적법하게 제공한 표준의 버전을 기록합니다.</small></label>
             <label className="field">작성자<input name="actor" required defaultValue="quality.engineer" /></label>

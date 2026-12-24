@@ -8,6 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { AttributeChartPoint } from "../analysis";
+import { plainNumber } from "../labels";
 
 function SignalDot({
   cx,
@@ -56,6 +57,7 @@ export function AttributeControlChart({
               width={64}
             />
             <Tooltip
+              formatter={(value) => typeof value === "number" ? plainNumber(value) : value}
               contentStyle={{
                 background: "var(--color-bg-raised)",
                 border: "var(--border-width) solid var(--color-border)",
@@ -72,7 +74,7 @@ export function AttributeControlChart({
       <table className="sr-only">
         <caption>{chart} 관리도 차트 데이터</caption>
         <thead><tr><th scope="col">부분군</th><th scope="col">{statisticLabel}</th><th scope="col">LCL</th><th scope="col">CL</th><th scope="col">UCL</th><th scope="col">상태</th></tr></thead>
-        <tbody>{points.map((point) => <tr key={point.index}><td>{point.index}</td><td>{point.statistic}</td><td>{point.lcl}</td><td>{point.center}</td><td>{point.ucl}</td><td>{point.signal ? "3σ 한계 이탈" : "정상"}</td></tr>)}</tbody>
+        <tbody>{points.map((point) => <tr key={point.index}><td>{point.index}</td><td>{plainNumber(point.statistic)}</td><td>{plainNumber(point.lcl)}</td><td>{plainNumber(point.center)}</td><td>{plainNumber(point.ucl)}</td><td>{point.signal ? "3σ 한계 이탈" : "정상"}</td></tr>)}</tbody>
       </table>
     </div>
   );

@@ -1,6 +1,7 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useEffect, useState } from "react";
 import type { ProcessPoint } from "../analysis";
+import { plainNumber } from "../labels";
 
 function supportsChartViewport() {
   return typeof window.matchMedia !== "function" || window.matchMedia("(min-width: 768px)").matches;
@@ -49,7 +50,11 @@ export function ProcessRail({
             <XAxis dataKey="index" stroke="var(--color-border-strong)" tick={{ fill: "var(--color-text-secondary)" }} />
             <YAxis
               domain={[
-                (dataMin: number) => Math.min(dataMin, lcl) - Math.abs(ucl - lcl || 1) * 0.08,
+                // Ranges and other non-negative statistics never get a negative axis.
+                (dataMin: number) => {
+                  const lower = Math.min(dataMin, lcl) - Math.abs(ucl - lcl || 1) * 0.08;
+                  return dataMin >= 0 && lcl >= 0 ? Math.max(0, lower) : lower;
+                },
                 (dataMax: number) => Math.max(dataMax, ucl) + Math.abs(ucl - lcl || 1) * 0.08,
               ]}
               stroke="var(--color-border-strong)"
@@ -57,7 +62,7 @@ export function ProcessRail({
               tickFormatter={(value: number) => value.toFixed(2)}
               width={64}
             />
-            <Tooltip contentStyle={{ background: "var(--color-bg-raised)", border: "var(--border-width) solid var(--color-border)", borderRadius: "var(--radius-md)" }} />
+            <Tooltip formatter={(value) => typeof value === "number" ? plainNumber(value) : value} contentStyle={{ background: "var(--color-bg-raised)", border: "var(--border-width) solid var(--color-border)", borderRadius: "var(--radius-md)" }} />
             <ReferenceLine y={ucl} stroke="var(--color-status-danger)" strokeDasharray="4 4" label={{ value: upperLabel, position: "insideTopLeft", fill: "var(--color-status-danger)" }} />
             <ReferenceLine y={center} stroke="var(--color-text-secondary)" label={{ value: centerLabel, position: "insideTopLeft", fill: "var(--color-text-secondary)" }} />
             <ReferenceLine y={lcl} stroke="var(--color-status-danger)" strokeDasharray="4 4" label={{ value: lowerLabel, position: "insideBottomLeft", fill: "var(--color-status-danger)" }} />
@@ -68,7 +73,7 @@ export function ProcessRail({
       <table className="sr-only">
         <caption>관리도 차트 데이터</caption>
         <thead><tr><th scope="col">순서</th><th scope="col">관측값</th><th scope="col">상태</th></tr></thead>
-        <tbody>{points.map((point) => <tr key={point.index}><td>{point.index}</td><td>{point.value}</td><td>{point.signal ? (point.rules.join(", ") || "3σ 한계 이탈") : "정상"}</td></tr>)}</tbody>
+        <tbody>{points.map((point) => <tr key={point.index}><td>{point.index}</td><td>{plainNumber(point.value)}</td><td>{point.signal ? (point.rules.join(", ") || "3σ 한계 이탈") : "정상"}</td></tr>)}</tbody>
       </table>
     </div>
   );
