@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createRareEventChartRun } from "../api";
 import { Button } from "../components/Button";
+import { useDraftState } from "../useDraftState";
 
 type RareEventChartKind = "g" | "t";
 
@@ -17,11 +18,11 @@ function parseValues(text: string) {
 
 export function RareEventChartSetupPage() {
   const navigate = useNavigate();
-  const [chart, setChart] = useState<RareEventChartKind>("g");
+  const [chart, setChart] = useDraftState<RareEventChartKind>("chart", "g");
   const [runId, setRunId] = useState(() => defaultRunId("g"));
-  const [intervalText, setIntervalText] = useState("8\n10\n12\n9\n11\n14\n10\n13");
-  const [alpha, setAlpha] = useState("0.005");
-  const [baselineMeanInterval, setBaselineMeanInterval] = useState("");
+  const [intervalText, setIntervalText] = useDraftState("intervalText", "8\n10\n12\n9\n11\n14\n10\n13");
+  const [alpha, setAlpha] = useDraftState("alpha", "0.005");
+  const [baselineMeanInterval, setBaselineMeanInterval] = useDraftState("baselineMeanInterval", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const intervalRef = useRef<HTMLTextAreaElement>(null);

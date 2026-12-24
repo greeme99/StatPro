@@ -5,6 +5,7 @@ import { createKruskalWallisRun, createOneWayAnovaRun } from "../api";
 import { Button } from "../components/Button";
 import { groupedValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoAnovaGroups, lines } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 type Group = { id: number; name: string; values: string };
 const numbers = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number);
@@ -12,7 +13,7 @@ const runId = () => `anova-${new Date().toISOString().replace(/[-:TZ.]/g, "").sl
 const initial: Group[] = demoAnovaGroups.map((group, index) => ({ id: index + 1, name: group.name, values: lines(group.values) }));
 
 export function OneWayAnovaSetupPage() {
-  const navigate = useNavigate(); const kruskalWallis = useLocation().pathname.endsWith("/kruskal-wallis"); const [id, setId] = useState(runId); const [alpha, setAlpha] = useState("0.05"); const [groups, setGroups] = useState<Group[]>(initial); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
+  const navigate = useNavigate(); const kruskalWallis = useLocation().pathname.endsWith("/kruskal-wallis"); const [id, setId] = useState(runId); const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [groups, setGroups] = useDraftState<Group[]>("groups", initial); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   const parsed = useMemo(() => groups.map((group) => ({ ...group, parsed: numbers(group.values) })), [groups]);
   function update(groupId: number, field: "name" | "values", value: string) { setGroups((current) => current.map((group) => group.id === groupId ? { ...group, [field]: value } : group)); }
   async function submit(event: FormEvent) { event.preventDefault(); const a = Number(alpha); const names = parsed.map((group) => group.name.trim()); if (!Number.isFinite(a) || a < 0.001 || a > 0.5 || names.some((name) => !name) || new Set(names.map((name) => name.toLocaleLowerCase("ko-KR"))).size !== names.length || parsed.some((group) => group.parsed.length < 2 || group.parsed.some((value) => !Number.isFinite(value)))) { setError("각 집단에는 서로 다른 이름과 유한한 숫자 2개 이상이 필요합니다."); return; } setError(""); setLoading(true); try { const payload = { run_id: id, groups: Object.fromEntries(parsed.map((group) => [group.name.trim(), group.parsed])), alpha: a }; if (kruskalWallis) await createKruskalWallisRun(payload); else await createOneWayAnovaRun(payload); navigate(`/runs/${id}`); } catch (caught) { setError(caught instanceof Error ? caught.message : "분석을 실행하지 못했습니다."); } finally { setLoading(false); } }

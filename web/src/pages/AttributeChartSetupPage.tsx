@@ -5,6 +5,7 @@ import { createAttributeChartRun } from "../api";
 import { Button } from "../components/Button";
 import { completeNumericRows, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoAttributeCounts, demoAttributeSizes, lines } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 type AttributeChartKind = "p" | "np" | "c" | "u" | "p_prime" | "u_prime";
 
@@ -23,8 +24,8 @@ export function AttributeChartSetupPage() {
   const requestedChart = searchParams.get("chart");
   const chart: AttributeChartKind = requestedChart === "np" || requestedChart === "c" || requestedChart === "u" || requestedChart === "p_prime" || requestedChart === "u_prime" ? requestedChart : "p";
   const [runId, setRunId] = useState(() => defaultRunId(chart));
-  const [nonconforming, setNonconforming] = useState(() => lines(demoAttributeCounts));
-  const [sampleSizes, setSampleSizes] = useState(() => lines(demoAttributeSizes));
+  const [nonconforming, setNonconforming] = useDraftState("nonconforming", () => lines(demoAttributeCounts));
+  const [sampleSizes, setSampleSizes] = useDraftState("sampleSizes", () => lines(demoAttributeSizes));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const countsRef = useRef<HTMLTextAreaElement>(null);

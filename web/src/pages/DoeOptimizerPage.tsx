@@ -5,6 +5,7 @@ import { createDoeResponseOptimizerRun, createDoeResponseSurfaceOptimizerRun, ty
 import { Button } from "../components/Button";
 import { DemoPresetPicker } from "../components/DemoPresetPicker";
 import { optimizerPresets, type OptimizerPreset } from "../doePresets";
+import { useDraftState } from "../useDraftState";
 
 type FactorInput = { name: string; low: string; high: string };
 type ObjectiveInput = {
@@ -39,21 +40,21 @@ function parseValues(value: string) {
 export function DoeOptimizerPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [factors, setFactors] = useState<FactorInput[]>([
+  const [factors, setFactors] = useDraftState<FactorInput[]>("factors", [
     { name: "A", low: "0", high: "1" },
     { name: "B", low: "0", high: "1" },
   ]);
-  const [replicates, setReplicates] = useState(1);
-  const [centerPoints, setCenterPoints] = useState(0);
-  const [interactionOrder, setInteractionOrder] = useState(1);
-  const [factorConstraints, setFactorConstraints] = useState("");
-  const [objectives, setObjectives] = useState<ObjectiveInput[]>([
+  const [replicates, setReplicates] = useDraftState("replicates", 1);
+  const [centerPoints, setCenterPoints] = useDraftState("centerPoints", 0);
+  const [interactionOrder, setInteractionOrder] = useDraftState("interactionOrder", 1);
+  const [factorConstraints, setFactorConstraints] = useDraftState("factorConstraints", "");
+  const [objectives, setObjectives] = useDraftState<ObjectiveInput[]>("objectives", [
     { name: "Yield", responses: "0\n10\n0\n10", goal: "maximize", lower: "0", target: "10", upper: "", weight: "1", importance: "1" },
     { name: "Cost", responses: "0\n0\n10\n10", goal: "minimize", lower: "", target: "0", upper: "10", weight: "1", importance: "1" },
   ]);
-  const [design, setDesign] = useState<DesignKind>("factorial");
-  const [designType, setDesignType] = useState<"rotatable" | "face_centered">("rotatable");
-  const [rsmCenters, setRsmCenters] = useState("");
+  const [design, setDesign] = useDraftState<DesignKind>("design", "factorial");
+  const [designType, setDesignType] = useDraftState<"rotatable" | "face_centered">("designType", "rotatable");
+  const [rsmCenters, setRsmCenters] = useDraftState("rsmCenters", "");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const surface = design !== "factorial";

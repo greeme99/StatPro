@@ -5,6 +5,7 @@ import { createImrRun } from "../api";
 import { Button } from "../components/Button";
 import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoImrValues, lines } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -14,9 +15,9 @@ function defaultRunId() {
 export function ImrSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [values, setValues] = useState(() => lines(demoImrValues));
-  const [target, setTarget] = useState("");
-  const [rules, setRules] = useState<"basic" | "western_electric" | "nelson">("western_electric");
+  const [values, setValues] = useDraftState("values", () => lines(demoImrValues));
+  const [target, setTarget] = useDraftState("target", "");
+  const [rules, setRules] = useDraftState<"basic" | "western_electric" | "nelson">("rules", "western_electric");
   const [error, setError] = useState("");
   const [errorKind, setErrorKind] = useState<"input" | "server">("input");
   const [loading, setLoading] = useState(false);

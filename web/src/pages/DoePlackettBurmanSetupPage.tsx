@@ -5,6 +5,7 @@ import { createDoePlackettBurmanAnalysisRun, createDoePlackettBurmanRun } from "
 import { Button } from "../components/Button";
 import { DemoPresetPicker } from "../components/DemoPresetPicker";
 import { plackettBurmanPresets, type PlackettBurmanPreset } from "../doePresets";
+import { useDraftState } from "../useDraftState";
 
 type FactorInput = { name: string; low: string; high: string };
 
@@ -18,21 +19,21 @@ function defaultRunId() {
 export function DoePlackettBurmanSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [factors, setFactors] = useState<FactorInput[]>([
+  const [factors, setFactors] = useDraftState<FactorInput[]>("factors", [
     { name: "A", low: "0", high: "1" },
     { name: "B", low: "0", high: "1" },
     { name: "C", low: "0", high: "1" },
     { name: "D", low: "0", high: "1" },
   ]);
-  const [runs, setRuns] = useState<"auto" | number>("auto");
-  const [replicates, setReplicates] = useState(1);
-  const [centerPoints, setCenterPoints] = useState(0);
-  const [randomize, setRandomize] = useState(true);
-  const [seed, setSeed] = useState(0);
-  const [analyzeResponses, setAnalyzeResponses] = useState(false);
-  const [responseName, setResponseName] = useState("Response");
-  const [responses, setResponses] = useState("");
-  const [alpha, setAlpha] = useState(0.05);
+  const [runs, setRuns] = useDraftState<"auto" | number>("runs", "auto");
+  const [replicates, setReplicates] = useDraftState("replicates", 1);
+  const [centerPoints, setCenterPoints] = useDraftState("centerPoints", 0);
+  const [randomize, setRandomize] = useDraftState("randomize", true);
+  const [seed, setSeed] = useDraftState("seed", 0);
+  const [analyzeResponses, setAnalyzeResponses] = useDraftState("analyzeResponses", false);
+  const [responseName, setResponseName] = useDraftState("responseName", "Response");
+  const [responses, setResponses] = useDraftState("responses", "");
+  const [alpha, setAlpha] = useDraftState("alpha", 0.05);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const baseRuns = useMemo(

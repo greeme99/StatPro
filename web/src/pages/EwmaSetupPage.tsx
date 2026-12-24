@@ -5,6 +5,7 @@ import { createEwmaRun } from "../api";
 import { Button } from "../components/Button";
 import { numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoEwmaValues } from "../demoData";
+import { useDraftState } from "../useDraftState";
 
 function defaultRunId() {
   const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -18,11 +19,11 @@ function optionalNumber(text: string) {
 export function EwmaSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [valuesText, setValuesText] = useState(() => demoEwmaValues.join(" "));
-  const [targetText, setTargetText] = useState("50");
-  const [sigmaText, setSigmaText] = useState("1");
-  const [weightText, setWeightText] = useState("0.2");
-  const [limitWidthText, setLimitWidthText] = useState("3");
+  const [valuesText, setValuesText] = useDraftState("valuesText", () => demoEwmaValues.join(" "));
+  const [targetText, setTargetText] = useDraftState("targetText", "50");
+  const [sigmaText, setSigmaText] = useDraftState("sigmaText", "1");
+  const [weightText, setWeightText] = useDraftState("weightText", "0.2");
+  const [limitWidthText, setLimitWidthText] = useDraftState("limitWidthText", "3");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 

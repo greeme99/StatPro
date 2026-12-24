@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { createChiSquareIndependenceRun } from "../api";
 import { Button } from "../components/Button";
 import { WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
+import { useDraftState } from "../useDraftState";
 
 const runId = () => `chi-square-${new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)}`;
 const MAX_CATEGORIES = 10;
@@ -29,7 +30,7 @@ export function crossTabulate(rowValues: readonly unknown[], columnValues: reado
 }
 
 export function ChiSquareSetupPage() {
-  const navigate = useNavigate(); const [id, setId] = useState(runId); const [alpha, setAlpha] = useState("0.05"); const [rows, setRows] = useState(["주간", "야간"]); const [columns, setColumns] = useState(["합격", "불합격"]); const [counts, setCounts] = useState([[90, 10], [70, 30]]); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
+  const navigate = useNavigate(); const [id, setId] = useState(runId); const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [rows, setRows] = useDraftState("rows", ["주간", "야간"]); const [columns, setColumns] = useDraftState("columns", ["합격", "불합격"]); const [counts, setCounts] = useDraftState("counts", [[90, 10], [70, 30]]); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   function updateCount(row: number, column: number, value: string) { const next = Number(value); setCounts((current) => current.map((items, index) => index === row ? items.map((count, countIndex) => countIndex === column ? next : count) : items)); }
   function addRow() { setRows((items) => [...items, `행 ${items.length + 1}`]); setCounts((current) => [...current, columns.map(() => 0)]); }
   function addColumn() { setColumns((items) => [...items, `열 ${items.length + 1}`]); setCounts((current) => current.map((items) => [...items, 0])); }

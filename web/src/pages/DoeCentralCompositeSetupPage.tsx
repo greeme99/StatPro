@@ -5,6 +5,7 @@ import { createDoeCentralCompositeAnalysisRun, createDoeCentralCompositeRun, cre
 import { Button } from "../components/Button";
 import { DemoPresetPicker } from "../components/DemoPresetPicker";
 import { centralCompositePresets, type CentralCompositePreset } from "../doePresets";
+import { useDraftState } from "../useDraftState";
 
 type FactorInput = { name: string; low: string; high: string };
 
@@ -16,24 +17,24 @@ function defaultRunId() {
 export function DoeCentralCompositeSetupPage() {
   const navigate = useNavigate();
   const [runId, setRunId] = useState(defaultRunId);
-  const [factors, setFactors] = useState<FactorInput[]>([
+  const [factors, setFactors] = useDraftState<FactorInput[]>("factors", [
     { name: "A", low: "0", high: "10" },
     { name: "B", low: "0", high: "20" },
   ]);
-  const [designType, setDesignType] = useState<"rotatable" | "face_centered">("rotatable");
-  const [centerPoints, setCenterPoints] = useState(5);
-  const [replicates, setReplicates] = useState(1);
-  const [randomize, setRandomize] = useState(true);
-  const [seed, setSeed] = useState(0);
-  const [analyzeResponses, setAnalyzeResponses] = useState(false);
-  const [responseName, setResponseName] = useState("Response");
-  const [responses, setResponses] = useState("");
-  const [alpha, setAlpha] = useState(0.05);
-  const [exploreSurface, setExploreSurface] = useState(false);
-  const [plotFactorX, setPlotFactorX] = useState(0);
-  const [plotFactorY, setPlotFactorY] = useState(1);
-  const [gridSize, setGridSize] = useState(21);
-  const [contourLevels, setContourLevels] = useState(7);
+  const [designType, setDesignType] = useDraftState<"rotatable" | "face_centered">("designType", "rotatable");
+  const [centerPoints, setCenterPoints] = useDraftState("centerPoints", 5);
+  const [replicates, setReplicates] = useDraftState("replicates", 1);
+  const [randomize, setRandomize] = useDraftState("randomize", true);
+  const [seed, setSeed] = useDraftState("seed", 0);
+  const [analyzeResponses, setAnalyzeResponses] = useDraftState("analyzeResponses", false);
+  const [responseName, setResponseName] = useDraftState("responseName", "Response");
+  const [responses, setResponses] = useDraftState("responses", "");
+  const [alpha, setAlpha] = useDraftState("alpha", 0.05);
+  const [exploreSurface, setExploreSurface] = useDraftState("exploreSurface", false);
+  const [plotFactorX, setPlotFactorX] = useDraftState("plotFactorX", 0);
+  const [plotFactorY, setPlotFactorY] = useDraftState("plotFactorY", 1);
+  const [gridSize, setGridSize] = useDraftState("gridSize", 21);
+  const [contourLevels, setContourLevels] = useDraftState("contourLevels", 7);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const estimatedRuns = useMemo(
