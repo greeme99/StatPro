@@ -868,6 +868,7 @@ dd { margin: var(--space-0); }
 .fishbone-status span { color: var(--color-text-secondary); }
 .fishbone-status strong { color: var(--color-action); font-size: var(--h2-size); font-variant-numeric: tabular-nums; }
 .fishbone-figure { display: grid; gap: var(--space-4); margin: 0; }
+.fishbone-scroll { overflow-x: auto; border-radius: var(--radius-lg); }
 .fishbone-figure svg { display: block; width: 100%; min-height: var(--chart-height); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-subtle); }
 .fishbone-spine, .fishbone-arrow, .fishbone-bone, .fishbone-cause-line { fill: none; stroke: var(--color-action); stroke-width: calc(var(--border-width) * 2); vector-effect: non-scaling-stroke; }
 .fishbone-cause-line { stroke: var(--color-text-muted); stroke-width: var(--border-width); }
@@ -1006,7 +1007,12 @@ dd { margin: var(--space-0); }
   .favorite-menu-trigger { padding-inline: var(--space-2); }
   .page { padding: var(--space-4); }
   .workspace-navigation { padding-inline: var(--space-4); }
-  .analysis-choice-grid, .analysis-choice-grid.is-compact, .metric-grid, .feature-catalog, .preview-grid, .dmaic-phase-grid, .dmaic-tool-grid, .learning-phase-grid, .learning-resource-grid, .doe-design-grid, .spc-tool-grid, .control-chart-grid, .failure-fields, .traceability-form, .action-complete-form, .inline-fields, .tool-workspace-flow, .home-operating-flow, .dmaic-project-phases ol, .dmaic-readiness-grid, .learning-guides ol, .quality-process-rail, .quality-summary-grid, .check-sheet-status, .fishbone-status, .spc-process-rail, .preview-grid-dmaic { grid-template-columns: 1fr; }
+  .analysis-choice-grid, .analysis-choice-grid.is-compact, .feature-catalog, .preview-grid, .dmaic-phase-grid, .dmaic-tool-grid, .learning-phase-grid, .learning-resource-grid, .doe-design-grid, .spc-tool-grid, .control-chart-grid, .failure-fields, .traceability-form, .action-complete-form, .inline-fields, .tool-workspace-flow, .home-operating-flow, .dmaic-project-phases ol, .dmaic-readiness-grid, .learning-guides ol, .quality-process-rail, .check-sheet-status, .fishbone-status, .spc-process-rail, .preview-grid-dmaic { grid-template-columns: 1fr; }
+  /* Summary cards stay two to a row so results are not a long single column. */
+  .metric-grid, .quality-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .metric-card { padding: var(--space-4); }
+  .metric-grid .metric-card strong:not(.metric-text) { font-size: 24px; }
+  .metric-card .metric-text { font-size: 16px; }
 }
 @media (max-width: 599px) {
   body { min-width: 0; }
@@ -1024,6 +1030,11 @@ html[data-theme="dark"] .button-primary { color: var(--dark-canvas); }
 .warning-panel .original-messages summary { cursor: pointer; }
 /* Tablets and Galaxy Z Fold7 unfolded (about 984-1092px): header keeps icons and drops the long labels. */
 @media (max-width: 1199px) {
+  /* Tablets and Fold7: every button, field and select is at least a 44px touch target. */
+  :root { --control-height: var(--touch-target); }
+  .metric-card { min-height: 0; gap: var(--space-1); }
+  .metric-card strong { font-size: 28px; overflow-wrap: anywhere; }
+  .fishbone-scroll svg { min-width: 760px; }
   .favorite-menu-trigger > span, .connection-state-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* AI Assistant opens as a bottom sheet so the page above it stays readable. */
   .copilot-panel { --copilot-sheet-height: min(60dvh, calc(100dvh - var(--header-height) - var(--space-16))); inset: auto var(--space-0) var(--space-0) var(--sidebar-current-width); width: auto !important; height: var(--copilot-sheet-height) !important; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) var(--space-0) var(--space-0); transform: translateY(100%); }
