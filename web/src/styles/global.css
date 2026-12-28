@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html { color-scheme: light; background: var(--color-bg-canvas); }
 html[data-theme="dark"] { color-scheme: dark; }
-body { margin: var(--space-0); min-width: 768px; min-height: 100vh; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); background: var(--color-bg-canvas); }
+body { margin: var(--space-0); min-width: 600px; min-height: 100vh; font-family: var(--font-sans); font-size: 14px; line-height: 1.6; color: var(--color-text-primary); background: var(--color-bg-canvas); }
 button, input, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
@@ -256,7 +256,7 @@ svg { width: var(--icon-size); height: var(--icon-size); stroke-width: 1.8; }
 .metric-card small { grid-column: 1 / -1; color: var(--color-text-secondary); }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: var(--grid-gap); }
 .feature-catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
-.menu-preview { display: grid; gap: var(--space-8); }
+.menu-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .analysis-selection-page { display: grid; gap: var(--space-6); }
 .analysis-selection-page > .breadcrumb { margin-bottom: calc(var(--space-4) * -1); }
 .analysis-selection-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: var(--shadow-sm); }
@@ -996,6 +996,19 @@ dd { margin: var(--space-0); }
 @media (max-width: 767px) {
   .seven-step-list { grid-template-columns: 1fr; }
   .ap-policy-grid { grid-template-columns: 1fr; }
+}
+/* 7-inch tablets in portrait (about 600-767px): one column and a compact header. */
+@media (max-width: 767px) {
+  .app-header { gap: var(--space-2); padding-inline: var(--space-3); }
+  .brand-lockup > span:not(.brand-mark), .project-context-trigger small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .project-context-trigger { grid-template-columns: var(--space-5) minmax(5rem, 9rem) var(--space-4); }
+  .header-meta { gap: var(--space-1); }
+  .favorite-menu-trigger { padding-inline: var(--space-2); }
+  .page { padding: var(--space-4); }
+  .workspace-navigation { padding-inline: var(--space-4); }
+  .analysis-choice-grid, .analysis-choice-grid.is-compact, .metric-grid, .feature-catalog, .preview-grid, .dmaic-phase-grid, .dmaic-tool-grid, .learning-phase-grid, .learning-resource-grid, .doe-design-grid, .spc-tool-grid, .control-chart-grid, .failure-fields, .traceability-form, .action-complete-form, .inline-fields, .tool-workspace-flow, .home-operating-flow, .dmaic-project-phases ol, .dmaic-readiness-grid, .learning-guides ol, .quality-process-rail, .quality-summary-grid, .check-sheet-status, .fishbone-status, .spc-process-rail, .preview-grid-dmaic { grid-template-columns: 1fr; }
+}
+@media (max-width: 599px) {
   body { min-width: 0; }
   .app-header, .sidebar, .main-content { display: none; }
   .viewport-warning { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); padding: var(--space-8); text-align: center; }
@@ -1009,10 +1022,16 @@ html[data-theme="dark"] .button-primary { color: var(--dark-canvas); }
 .action-hint { color: var(--color-text-secondary); font-size: var(--font-caption-size); }
 .warning-panel .original-messages { margin-top: var(--space-3); color: var(--color-text-secondary); font-size: var(--font-caption-size); }
 .warning-panel .original-messages summary { cursor: pointer; }
-/* Narrow screens: header keeps icons and drops the long labels. */
-@media (max-width: 960px) {
+/* Tablets and Galaxy Z Fold7 unfolded (about 984-1092px): header keeps icons and drops the long labels. */
+@media (max-width: 1199px) {
   .favorite-menu-trigger > span, .connection-state-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .copilot-panel { width: calc(100vw - var(--sidebar-compact-width)); }
+  /* AI Assistant opens as a bottom sheet so the page above it stays readable. */
+  .copilot-panel { --copilot-sheet-height: min(60dvh, calc(100dvh - var(--header-height) - var(--space-16))); inset: auto var(--space-0) var(--space-0) var(--sidebar-current-width); width: auto !important; height: var(--copilot-sheet-height) !important; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) var(--space-0) var(--space-0); transform: translateY(100%); }
+  .app-frame.is-sidebar-collapsed .copilot-panel { inset-inline-start: var(--sidebar-compact-width); }
+  .copilot-panel.is-open { transform: none; }
+  .copilot-resize-handle { display: none; }
+  .copilot-launcher.is-open { inset-inline-end: var(--space-0) !important; inset-block-start: auto; inset-block-end: calc(min(60dvh, calc(100dvh - var(--header-height) - var(--space-16))) + var(--space-2)); }
+  .app-frame:has(.copilot-panel.is-open) .main-content { padding-bottom: min(60dvh, calc(100dvh - var(--header-height) - var(--space-16))); }
 }
 /* Korean headings wrap at word boundaries and balance their lines. */
 h1, h2, h3 { word-break: keep-all; text-wrap: balance; }

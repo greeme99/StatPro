@@ -8,7 +8,7 @@ StatPro inherits **Work App Design System v1.0** from `C:\Users\0208m\.codex\DES
 - Product type: desktop-first manufacturing analytics web application
 - Themes: light and dark
 - Densities: comfortable for dashboards/forms, compact for worksheets and analysis tables
-- Minimum supported viewport: 768px
+- Minimum supported viewport: 600px (7-inch tablet portrait). Target devices: PC, laptop, tablets, Galaxy Z Fold7 unfolded (about 984 x 1092).
 - Accessibility: WCAG 2.1 AA
 - Font assumption: Pretendard Variable with the global fallback stack
 - Chart assumption: Recharts for the first release; evaluate ECharts before large time-series delivery
