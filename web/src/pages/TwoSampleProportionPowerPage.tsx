@@ -3,13 +3,14 @@ import { useState, type FormEvent } from "react";
 import { createTwoSampleProportionPowerRun } from "../api";
 import { Button } from "../components/Button";
 import { timestampRunId } from "../runId";
+import { useDraftState } from "../useDraftState";
 
 type Plan = { sample_size_per_group: number; total_sample_size: number; absolute_difference: number };
 
 export function TwoSampleProportionPowerPage() {
   const [runId, setRunId] = useState(timestampRunId("proportion-power"));
-  const [proportionA, setProportionA] = useState("0.20"); const [proportionB, setProportionB] = useState("0.05");
-  const [alpha, setAlpha] = useState("0.05"); const [power, setPower] = useState("0.80");
+  const [proportionA, setProportionA] = useDraftState("proportionA", "0.20"); const [proportionB, setProportionB] = useDraftState("proportionB", "0.05");
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [power, setPower] = useDraftState("power", "0.80");
   const [plan, setPlan] = useState<Plan | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();

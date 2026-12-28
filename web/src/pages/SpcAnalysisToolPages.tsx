@@ -5,6 +5,7 @@ import { HistogramChart } from "../components/HistogramChart";
 import { completeNumericRows, groupedValues, numericValues, WorksheetColumnPicker } from "../components/WorksheetColumnPicker";
 import { demoAnovaGroups, demoCapabilityValues, demoRegressionRows, lines } from "../demoData";
 import { format, linearFit, summarize } from "../stats";
+import { useDraftState } from "../useDraftState";
 
 const numbers = (text: string) => text.split(/[\s,;]+/).filter(Boolean).map(Number).filter(Number.isFinite);
 const optionalNumber = (text: string) => (text.trim() === "" ? null : Number(text));
@@ -24,11 +25,11 @@ function SummaryTable({ rows }: { rows: Array<{ name: string; values: number[] }
 }
 
 export function HistogramToolPage() {
-  const [valuesText, setValuesText] = useState(() => lines(demoCapabilityValues));
-  const [lsl, setLsl] = useState("95");
-  const [usl, setUsl] = useState("105");
-  const [target, setTarget] = useState("100");
-  const [bins, setBins] = useState("");
+  const [valuesText, setValuesText] = useDraftState("valuesText", () => lines(demoCapabilityValues));
+  const [lsl, setLsl] = useDraftState("lsl", "95");
+  const [usl, setUsl] = useDraftState("usl", "105");
+  const [target, setTarget] = useDraftState("target", "100");
+  const [bins, setBins] = useDraftState("bins", "");
   const values = useMemo(() => numbers(valuesText), [valuesText]);
   const summary = summarize(values);
   const lower = optionalNumber(lsl);
@@ -59,7 +60,7 @@ type Group = { name: string; values: string };
 const STRIP_WIDTH = 640;
 
 export function StratificationToolPage() {
-  const [groups, setGroups] = useState<Group[]>(() => demoAnovaGroups.map((group) => ({ name: group.name, values: lines(group.values) })));
+  const [groups, setGroups] = useDraftState<Group[]>("groups", () => demoAnovaGroups.map((group) => ({ name: group.name, values: lines(group.values) })));
   const parsed = groups.map((group) => ({ name: group.name.trim() || "이름 없음", values: numbers(group.values) })).filter((group) => group.values.length > 0);
   const all = parsed.flatMap((group) => group.values);
   const low = Math.min(...all);
@@ -92,10 +93,10 @@ export function StratificationToolPage() {
 const SCATTER = { width: 640, height: 320, left: 56, right: 16, top: 16, bottom: 44 };
 
 export function ScatterToolPage() {
-  const [xName, setXName] = useState("온도");
-  const [yName, setYName] = useState("강도");
-  const [xText, setXText] = useState(() => lines(demoRegressionRows.map((row) => row[0])));
-  const [yText, setYText] = useState(() => lines(demoRegressionRows.map((row) => row[2])));
+  const [xName, setXName] = useDraftState("xName", "온도");
+  const [yName, setYName] = useDraftState("yName", "강도");
+  const [xText, setXText] = useDraftState("xText", () => lines(demoRegressionRows.map((row) => row[0])));
+  const [yText, setYText] = useDraftState("yText", () => lines(demoRegressionRows.map((row) => row[2])));
   const xs = numbers(xText);
   const ys = numbers(yText);
   const n = Math.min(xs.length, ys.length);
