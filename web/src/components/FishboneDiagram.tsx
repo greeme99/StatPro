@@ -13,6 +13,7 @@ export function FishboneDiagram({ diagram }: { diagram: FishboneSnapshot }) {
 
   return (
     <figure className="fishbone-figure">
+      <div className="fishbone-scroll" tabIndex={0} role="group" aria-label="특성요인도, 좁은 화면에서는 좌우로 이동">
       <svg viewBox="0 0 1000 520" role="img" aria-label={diagram.title} aria-describedby={descriptionId}>
         <title>{diagram.title}</title>
         <desc id={descriptionId}>{diagram.problem_statement}의 원인 후보를 범주별로 정리한 특성요인도</desc>
@@ -51,6 +52,7 @@ export function FishboneDiagram({ diagram }: { diagram: FishboneSnapshot }) {
           );
         })}
       </svg>
+      </div>
       <figcaption>선택 표시된 원인은 검증 대상으로 지정된 가설이며, 입증된 근본원인을 의미하지 않습니다.</figcaption>
       <div className="table-wrap fishbone-accessible-table">
         <table>
