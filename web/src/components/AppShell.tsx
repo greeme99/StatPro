@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     const stored = localStorage.getItem("statpro-sidebar-collapsed");
     if (stored !== null) return stored === "true";
-    return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 1023px)").matches;
+    return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 1199px)").matches;
   });
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     const stored = Number(localStorage.getItem("statpro-sidebar-width"));
@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="viewport-warning" role="alert">
         <Activity aria-hidden="true" />
         <h1>더 넓은 화면이 필요합니다</h1>
-        <p>StatPro는 정확한 표와 차트 판독을 위해 768px 이상의 화면을 지원합니다.</p>
+        <p>StatPro는 정확한 표와 차트 판독을 위해 600px 이상의 화면(7인치 태블릿 세로 이상)을 지원합니다.</p>
       </div>
     </div>
   );
