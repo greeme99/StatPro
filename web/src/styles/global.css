@@ -256,7 +256,7 @@ svg { width: var(--icon-size); height: var(--icon-size); stroke-width: 1.8; }
 .metric-card small { grid-column: 1 / -1; color: var(--color-text-secondary); }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); gap: var(--grid-gap); }
 .feature-catalog { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
-.menu-preview { display: grid; gap: var(--space-8); }
+.menu-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 .analysis-selection-page { display: grid; gap: var(--space-6); }
 .analysis-selection-page > .breadcrumb { margin-bottom: calc(var(--space-4) * -1); }
 .analysis-selection-hero { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-surface); box-shadow: var(--shadow-sm); }
