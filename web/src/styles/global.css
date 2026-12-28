@@ -1035,6 +1035,9 @@ html[data-theme="dark"] .button-primary { color: var(--dark-canvas); }
   .metric-card { min-height: 0; gap: var(--space-1); }
   .metric-card strong { font-size: 28px; overflow-wrap: anywhere; }
   .fishbone-scroll svg { min-width: 760px; }
+  .worksheet-column-picker { padding-block: var(--space-0); }
+  .worksheet-column-picker summary { min-height: var(--touch-target); }
+  .worksheet-column-picker[open] { padding-block-end: var(--space-3); }
   .favorite-menu-trigger > span, .connection-state-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* AI Assistant opens as a bottom sheet so the page above it stays readable. */
   .copilot-panel { --copilot-sheet-height: min(60dvh, calc(100dvh - var(--header-height) - var(--space-16))); inset: auto var(--space-0) var(--space-0) var(--sidebar-current-width); width: auto !important; height: var(--copilot-sheet-height) !important; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg) var(--radius-lg) var(--space-0) var(--space-0); transform: translateY(100%); }
