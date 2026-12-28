@@ -3,13 +3,14 @@ import { useState, type FormEvent } from "react";
 import { createPairedMeanPowerRun } from "../api";
 import { Button } from "../components/Button";
 import { timestampRunId } from "../runId";
+import { useDraftState } from "../useDraftState";
 
 type Plan = { required_pairs: number; paired_effect_size: number };
 
 export function PairedMeanPowerPage() {
   const [runId, setRunId] = useState(timestampRunId("paired-power"));
-  const [difference, setDifference] = useState("1"); const [differenceStandardDeviation, setDifferenceStandardDeviation] = useState("1");
-  const [alpha, setAlpha] = useState("0.05"); const [power, setPower] = useState("0.80");
+  const [difference, setDifference] = useDraftState("difference", "1"); const [differenceStandardDeviation, setDifferenceStandardDeviation] = useDraftState("differenceStandardDeviation", "1");
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [power, setPower] = useDraftState("power", "0.80");
   const [plan, setPlan] = useState<Plan | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();

@@ -3,13 +3,14 @@ import { useState, type FormEvent } from "react";
 import { createOneWayAnovaPowerRun } from "../api";
 import { Button } from "../components/Button";
 import { timestampRunId } from "../runId";
+import { useDraftState } from "../useDraftState";
 
 type Plan = { sample_size_per_group: number; total_sample_size: number; achieved_power: number; effect_size: number };
 
 export function OneWayAnovaPowerPage() {
   const [runId, setRunId] = useState(timestampRunId("anova-power"));
-  const [groupCount, setGroupCount] = useState("4"); const [effectSize, setEffectSize] = useState("0.25");
-  const [alpha, setAlpha] = useState("0.05"); const [power, setPower] = useState("0.80");
+  const [groupCount, setGroupCount] = useDraftState("groupCount", "4"); const [effectSize, setEffectSize] = useDraftState("effectSize", "0.25");
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [power, setPower] = useDraftState("power", "0.80");
   const [plan, setPlan] = useState<Plan | null>(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   async function submit(event: FormEvent) {
     event.preventDefault();

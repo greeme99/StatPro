@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { createTwoSampleProportionRun } from "../api";
 import { Button } from "../components/Button";
 import { timestampRunId } from "../runId";
+import { useDraftState } from "../useDraftState";
 
 type Result = {
   proportion_a: number; proportion_b: number; difference: number; p_value: number;
@@ -11,9 +12,9 @@ type Result = {
 
 export function TwoSampleProportionPage() {
   const [runId, setRunId] = useState(timestampRunId("two-prop"));
-  const [defectsA, setDefectsA] = useState("20"); const [opportunitiesA, setOpportunitiesA] = useState("100");
-  const [defectsB, setDefectsB] = useState("5"); const [opportunitiesB, setOpportunitiesB] = useState("100");
-  const [alpha, setAlpha] = useState("0.05"); const [result, setResult] = useState<Result | null>(null); const [error, setError] = useState("");
+  const [defectsA, setDefectsA] = useDraftState("defectsA", "20"); const [opportunitiesA, setOpportunitiesA] = useDraftState("opportunitiesA", "100");
+  const [defectsB, setDefectsB] = useDraftState("defectsB", "5"); const [opportunitiesB, setOpportunitiesB] = useDraftState("opportunitiesB", "100");
+  const [alpha, setAlpha] = useDraftState("alpha", "0.05"); const [result, setResult] = useState<Result | null>(null); const [error, setError] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault();
     const input = { defects_a: Number(defectsA), opportunities_a: Number(opportunitiesA), defects_b: Number(defectsB), opportunities_b: Number(opportunitiesB), alpha: Number(alpha) };
