@@ -1191,7 +1191,7 @@ export function toDoePlackettBurmanAnalysisView(result: ResultBundle | undefined
  * Rebuilds every table object whose keys are all factor names in the order the user entered the factors.
  */
 export function withFactorOrder(result: ResultBundle): ResultBundle {
-  const factors = result.parameters.factors;
+  const factors = result.parameters?.factors;
   if (!Array.isArray(factors)) return result;
   const order = factors.map((factor) => (factor && typeof factor === "object" && "name" in factor ? String((factor as { name: unknown }).name) : "")).filter(Boolean);
   if (order.length < 2) return result;
